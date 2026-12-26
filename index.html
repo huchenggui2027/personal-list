@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#183f35">
+  <meta name="description" content="chenggui 个人清单：2026 个人购物清单资产账（数码电子、家装、穿、洗护、厨房、娃用品、生活、车），支持筛选、排序、添加、编辑和删除。">
+  <title>chenggui 个人清单</title>
+  <style>
+    :root {
+      --bg: #f4f5f1;
+      --surface: #ffffff;
+      --surface-2: #f8f9f6;
+      --ink: #17241f;
+      --muted: #68756f;
+      --faint: #98a39d;
+      --line: #e5e9e4;
+      --brand: #1f6a52;
+      --brand-dark: #163b31;
+      --brand-soft: #e7f3ed;
+      --accent: #d97745;
+      --danger: #c4473b;
+      --danger-soft: #fdf0ee;
+      --amber: #a96912;
+      --amber-soft: #fff5e2;
+      --shadow-sm: 0 2px 8px rgba(22, 59, 49, .04);
+      --shadow-md: 0 12px 32px rgba(22, 59, 49, .08);
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --font: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--bg); font-size: 14px; line-height: 1.5; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    :focus-visible { outline: 3px solid rgba(31, 106, 82, .28); outline-offset: 2px; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    [hidden] { display: none !important; }
+
+    /* 整体框架 */
+    .app { display: grid; grid-template-columns: 258px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; background: var(--brand-dark); color: #fff;
+      padding: 26px 18px 20px; display: flex; flex-direction: column; overflow-y: auto;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 24px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px; background: #77c69f; color: #12352b;
+      display: grid; place-items: center; font-weight: 900; font-size: 19px; letter-spacing: -1px;
+    }
+    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: .2px; line-height: 1.25; }
+    .brand-sub { font-size: 11px; color: rgba(255,255,255,.56); margin-top: 4px; }
+    .nav-label { font-size: 11px; color: rgba(255,255,255,.45); padding: 4px 12px 9px; letter-spacing: 1.2px; }
+    .side-nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 11px; border: 0; background: transparent; color: rgba(255,255,255,.78);
+      padding: 10px 12px; border-radius: 11px; text-align: left; font-weight: 600; font-size: 14px; transition: .16s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .nav-btn.active { background: #eaf5ef; color: var(--brand-dark); box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+    .nav-icon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: rgba(255,255,255,.09); color: var(--cat-color, #9fd8bc); flex: none; }
+    .nav-btn.active .nav-icon { background: var(--cat-bg, #d7eee3); color: var(--cat-color, #1f6a52); }
+    .nav-icon .icon { width: 16px; height: 16px; }
+    .nav-name { flex: 1; }
+    .nav-count { font-size: 12px; color: rgba(255,255,255,.45); font-variant-numeric: tabular-nums; }
+    .nav-btn.active .nav-count { color: var(--brand); font-weight: 700; }
+    .side-footer { margin-top: auto; padding-top: 20px; }
+    .storage-card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 14px; }
+    .storage-title { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; color: #cdeada; }
+    .storage-text { font-size: 11px; color: rgba(255,255,255,.55); margin: 7px 0 11px; line-height: 1.6; }
+    .storage-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .ghost-btn {
+      border: 1px solid rgba(255,255,255,.16); color: rgba(255,255,255,.85); background: rgba(255,255,255,.06);
+      border-radius: 8px; padding: 6px 8px; font-size: 12px; font-weight: 600;
+    }
+    .ghost-btn:hover { background: rgba(255,255,255,.13); }
+
+    /* 主区域 */
+    .main { min-width: 0; padding: 26px 32px 64px; max-width: 1500px; width: 100%; margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .breadcrumb { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+    .page-title { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.3px; line-height: 1.25; }
+    .top-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
+    .save-state { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-right: 4px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #35a270; box-shadow: 0 0 0 3px rgba(53,162,112,.13); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 14px; border-radius: 11px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 13px;
+      white-space: nowrap; transition: .15s;
+    }
+    .btn:hover { border-color: #c7d3cc; background: var(--surface-2); }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-primary:hover { background: #185843; border-color: #185843; }
+    .btn-danger { color: var(--danger); }
+    .btn-danger:hover { background: var(--danger-soft); border-color: #f1c5c0; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; }
+    .mobile-top, .mobile-nav-wrap { display: none; }
+
+    /* 统计卡 */
+    .stat { background: var(--surface-2); border: 1px solid #edf0eb; border-radius: 14px; padding: 14px 16px; min-width: 0; }
+    .stat-label { color: var(--muted); font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .stat-value { font-size: 24px; font-weight: 800; margin-top: 6px; letter-spacing: -.5px; font-variant-numeric: tabular-nums; word-break: break-all; }
+    .stat-value small { font-size: 12px; color: var(--muted); font-weight: 500; margin-left: 3px; }
+    .stat-value.stat-date { font-size: 20px; letter-spacing: -.2px; }
+    .stat-foot { font-size: 11px; color: var(--faint); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* 输入控件 */
+    .search-wrap { position: relative; flex: 1; min-width: 190px; }
+    .search-wrap .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--faint); width: 16px; height: 16px; }
+    .input, .select, .textarea {
+      width: 100%; border: 1px solid #dce2dd; background: #fff; color: var(--ink); border-radius: 10px;
+      padding: 9px 12px; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(31,106,82,.1); }
+    .search-wrap .input { padding-left: 37px; background: var(--surface-2); }
+
+    /* 空状态 */
+    .empty { background: var(--surface); border: 1px dashed #d3dcd6; border-radius: var(--radius-xl); padding: 58px 20px; text-align: center; }
+    .empty-icon { width: 58px; height: 58px; margin: 0 auto 14px; border-radius: 18px; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; }
+    .empty-icon .icon { width: 28px; height: 28px; }
+    .empty h3 { margin: 0 0 6px; font-size: 17px; }
+    .empty p { color: var(--muted); margin: 0 0 18px; font-size: 13px; }
+
+    /* 弹窗 */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 30, 24, .42); backdrop-filter: blur(3px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 18px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 580px; max-height: calc(100vh - 36px); border-radius: 20px; box-shadow: 0 24px 70px rgba(0,0,0,.22); display: flex; flex-direction: column; overflow: hidden; }
+    .modal-sm { max-width: 410px; }
+    .modal-head { padding: 20px 22px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); gap: 12px; }
+    .modal-head h3 { margin: 0; font-size: 18px; font-weight: 800; }
+    .modal-close { width: 30px; height: 30px; border-radius: 8px; border: 0; background: transparent; color: var(--faint); display: grid; place-items: center; }
+    .modal-close:hover { background: #f0f4f1; color: var(--ink); }
+    .modal-body { padding: 18px 22px; overflow-y: auto; }
+    .modal-foot { padding: 14px 22px 20px; display: flex; justify-content: flex-end; gap: 9px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .field { margin-bottom: 13px; min-width: 0; }
+    .field:last-child { margin-bottom: 0; }
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .field-label span { color: var(--danger); }
+    .textarea { min-height: 72px; resize: vertical; }
+    .modal-body p { margin-top: 0; color: var(--muted); line-height: 1.7; }
+
+    /* 轻提示 */
+    .toast-box { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; width: max-content; max-width: calc(100vw - 32px); }
+    .toast { pointer-events: auto; background: #183b31; color: #fff; padding: 11px 15px; border-radius: 11px; box-shadow: 0 10px 30px rgba(0,0,0,.2); font-size: 13px; display: flex; align-items: center; gap: 14px; }
+    .toast button { border: 0; background: rgba(255,255,255,.14); color: #9ee0bf; font-weight: 700; padding: 4px 9px; border-radius: 6px; }
+
+    /* ===== 资产账（所有分类页共用） ===== */
+    .badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+    .badge-cat { background: var(--cat-bg); color: var(--cat-color); }
+    .dl-hero { position: relative; overflow: hidden; background: var(--brand-dark); color: #fff; border-radius: var(--radius-xl); padding: 26px 28px; margin-bottom: 16px; }
+    .dl-hero::after { content: ''; position: absolute; width: 340px; height: 340px; border-radius: 50%; right: -110px; top: -180px; border: 60px solid rgba(255,255,255,.05); }
+    .dl-eyebrow { position: relative; font-size: 11px; letter-spacing: .16em; color: #9cc9bb; font-weight: 700; }
+    .dl-hero h2 { position: relative; margin: 6px 0 9px; font-size: 25px; font-weight: 800; letter-spacing: -.2px; line-height: 1.3; }
+    .dl-hero p { position: relative; margin: 0; max-width: 760px; color: #c8dad4; font-size: 13px; }
+    .dl-hero-meta { position: relative; margin-top: 14px; font-size: 11px; color: #9cc9bb; }
+    .dl-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 4px; }
+    .dl-section { margin-top: 22px; }
+    .dl-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 12px; flex-wrap: wrap; }
+    .dl-section-head h3, .dl-section-head h4 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.1px; }
+    .dl-section-head h4 { font-size: 15px; }
+    .dl-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .dl-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .dl-decisions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .dl-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 17px 18px; box-shadow: var(--shadow-sm); min-width: 0; }
+    .dl-card h4 { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
+    .dl-card p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+    .dl-pill { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 3px 9px; background: #fdece7; color: #a84c24; margin-bottom: 9px; }
+    .dl-pill.keep { background: var(--brand-soft); color: var(--brand); }
+    .dl-pill.mid { background: #eeeae0; color: #625b49; }
+    .dl-metrics { display: flex; gap: 22px; margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+    .dl-metrics strong { display: block; color: var(--ink); font-size: 14px; font-weight: 800; }
+    .dl-2col { display: grid; grid-template-columns: 1.15fr .85fr; gap: 14px; }
+    .dl-2col + .dl-2col, .dl-2col .dl-2col { margin-top: 14px; }
+    .dl-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px 20px; box-shadow: var(--shadow-sm); min-width: 0; }
+    .dl-panel h3, .dl-panel h4 { margin: 0; font-size: 15px; font-weight: 800; }
+    .dl-bar-row { margin: 13px 0 0; }
+    .dl-bar-top { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; margin-bottom: 6px; }
+    .dl-bar-top span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dl-bar-top strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .dl-bar-track { height: 8px; border-radius: 20px; background: #edf1ed; overflow: hidden; }
+    .dl-bar-fill { height: 100%; border-radius: 20px; background: var(--brand); }
+    .dl-bar-fill.orange { background: var(--accent); }
+    .dl-legend { font-size: 11.5px; color: var(--muted); margin-top: 14px; line-height: 1.7; }
+    .dl-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 12px 14px; margin-bottom: 12px; }
+    .dl-toolbar .search-wrap { min-width: 200px; }
+    .dl-toolbar .select { width: auto; min-width: 158px; }
+    .dl-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .dl-chip { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 99px; padding: 5px 12px; font-size: 12px; font-weight: 600; }
+    .dl-chip.active { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+    .dl-result-meta { font-size: 12px; color: var(--muted); margin: 0 2px 9px; }
+    .dl-table-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
+    .dl-table-scroll { overflow-x: auto; }
+    .dl-table-scroll table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    .dl-table-scroll th { text-align: left; padding: 12px 14px; background: var(--surface-2); font-size: 11px; letter-spacing: .03em; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    .dl-table-scroll td { padding: 13px 14px; border-top: 1px solid var(--line); font-size: 12.5px; vertical-align: middle; }
+    .dl-table-scroll tbody tr { cursor: pointer; transition: background .15s; }
+    .dl-table-scroll tbody tr:hover { background: #f7faf8; }
+    .dl-device-name { font-weight: 700; font-size: 13.5px; }
+    .dl-qty { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .dl-specs { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+    .lg-note-cell { display: inline-block; max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; vertical-align: bottom; }
+    .dl-badge { display: inline-flex; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .dl-badge.keep { background: var(--brand-soft); color: var(--brand); }
+    .dl-badge.upgrade { background: #fcece4; color: #ad4f26; }
+    .dl-badge.watch { background: var(--amber-soft); color: var(--amber); }
+    .dl-badge.mute { background: #ecece8; color: #68706d; }
+    .dl-mobile-cards { display: none; padding: 12px; }
+    .dl-device-card { border: 1px solid var(--line); border-radius: 14px; padding: 14px 15px; margin-bottom: 10px; cursor: pointer; background: var(--surface); }
+    .dl-device-card:last-child { margin-bottom: 0; }
+    .dl-device-card-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .dl-device-card .dl-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+    .dl-device-card .dl-meta strong { display: block; color: var(--ink); font-size: 13px; }
+    .dl-mobile-note { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .dl-roadmap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .dl-road-step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 16px 17px; box-shadow: var(--shadow-sm); }
+    .dl-road-step .dl-step-no { font-size: 11px; font-weight: 800; color: var(--brand); letter-spacing: .06em; margin-bottom: 8px; }
+    .dl-road-step h4 { margin: 0 0 5px; font-size: 14px; font-weight: 800; }
+    .dl-road-step p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .dl-road-step .dl-tag { display: inline-block; margin-top: 10px; font-size: 11px; padding: 2px 8px; background: var(--brand-soft); color: var(--brand); border-radius: 6px; font-weight: 600; }
+    .dl-road-step.hot { border-color: #eab99e; background: #fffaf6; }
+    .dl-road-step.hot .dl-tag { background: #fcece4; color: #a84c24; }
+    .dl-monitors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .dl-monitor { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 17px 18px; box-shadow: var(--shadow-sm); min-width: 0; }
+    .dl-monitor.featured { border: 2px solid var(--brand); }
+    .dl-monitor-route { font-size: 11px; font-weight: 800; color: var(--brand); letter-spacing: .05em; }
+    .dl-monitor h4 { font-size: 15px; margin: 5px 0 7px; font-weight: 800; }
+    .dl-monitor ul { padding-left: 17px; margin: 8px 0 0; color: #4f5d57; font-size: 12.5px; line-height: 1.65; }
+    .dl-monitor li { margin: 4px 0; }
+    .dl-note { background: #eef4f1; border-radius: 11px; padding: 10px 12px; color: #47635b; font-size: 12px; margin-top: 11px; line-height: 1.6; }
+    .dl-check-note { margin-top: 12px; padding: 14px 18px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+    .dl-check-note strong { color: var(--ink); }
+    .dl-check-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line); }
+    .dl-check-item:first-child { border-top: 0; padding-top: 4px; }
+    .dl-check-item input { width: 17px; height: 17px; margin-top: 3px; accent-color: var(--brand); flex: none; }
+    .dl-check-item label { font-weight: 700; font-size: 13px; cursor: pointer; }
+    .dl-check-item p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+    .dl-check-item.done label { text-decoration: line-through; color: var(--muted); }
+    .dl-progress { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+    .dl-progress-track { flex: 1; height: 7px; background: #e9ece7; border-radius: 10px; overflow: hidden; }
+    .dl-progress-track div { height: 100%; background: var(--brand); border-radius: inherit; transition: width .25s; }
+    .dl-boundary-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 12.5px; }
+    .dl-boundary-row:first-child { border-top: 0; padding-top: 4px; }
+    .dl-detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    .dl-detail-cell { background: var(--surface-2); border: 1px solid #edf0eb; border-radius: 11px; padding: 10px 12px; font-size: 11px; color: var(--muted); }
+    .dl-detail-cell strong { display: block; color: var(--ink); font-size: 13px; margin-top: 2px; word-break: break-word; }
+    .dl-advice { margin-top: 13px; padding: 13px 14px; border-radius: 12px; background: #eef5f1; font-size: 12.5px; line-height: 1.75; color: #36504a; white-space: pre-line; word-break: break-word; }
+    .dl-advice.plain { background: #f7f7f2; color: #4b5a55; }
+    .dl-modal-sub { color: var(--brand); font-size: 12px; font-weight: 700; margin-top: -4px; }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main { padding: 18px 20px 56px; max-width: none; }
+      .mobile-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+      .mobile-brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 17px; }
+      .mobile-brand .brand-logo { width: 34px; height: 34px; font-size: 16px; border-radius: 10px; }
+      .mobile-nav-wrap { display: block; position: sticky; top: 0; z-index: 30; background: rgba(244,245,241,.94); backdrop-filter: blur(10px); margin: 0 -20px 14px; padding: 10px 20px; border-bottom: 1px solid rgba(220,226,220,.8); }
+      .mobile-nav { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      .mobile-nav::-webkit-scrollbar { display: none; }
+      .mobile-cat { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--muted); padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+      .mobile-cat.active { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+      .dl-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dl-decisions, .dl-monitors, .dl-2col { grid-template-columns: 1fr; }
+      .dl-roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 981px) { .mobile-top, .mobile-nav-wrap { display: none; } }
+    @media (max-width: 640px) {
+      .main { padding: 14px 13px 48px; }
+      .mobile-nav-wrap { margin: 0 -13px 12px; padding: 9px 13px; }
+      .topbar { align-items: flex-start; margin-bottom: 14px; }
+      .page-title { font-size: 21px; }
+      .top-actions .save-state, .top-actions .hide-mobile { display: none; }
+      .top-actions { gap: 6px; }
+      .top-actions .btn { padding: 8px 10px; font-size: 12px; }
+      .form-grid { grid-template-columns: 1fr; gap: 0; }
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .modal { max-height: 92vh; border-radius: 22px 22px 0 0; }
+      .modal-head { padding: 17px 18px 13px; }
+      .modal-body { padding: 16px 18px; }
+      .modal-foot { padding: 12px 18px max(18px, env(safe-area-inset-bottom)); }
+      .modal-foot .btn { flex: 1; }
+      .dl-hero { padding: 20px 18px; border-radius: 18px; }
+      .dl-hero h2 { font-size: 21px; }
+      .dl-kpis { gap: 8px; }
+      .stat { padding: 11px 12px; border-radius: 12px; }
+      .stat-value { font-size: 20px; }
+      .stat-value.stat-date { font-size: 17px; }
+      .dl-table-scroll { display: none; }
+      .dl-mobile-cards { display: block; }
+      .dl-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dl-toolbar .select { min-width: 0; flex: 1; }
+      .dl-toolbar .search-wrap { flex-basis: 100%; }
+      .dl-panel { padding: 15px 15px; }
+      .dl-2col + .dl-2col, .dl-2col .dl-2col { margin-top: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- SVG 图标 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v5m4-5v5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-all" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="3" cy="6" r=".6"/><circle cx="3" cy="12" r=".6"/><circle cx="3" cy="18" r=".6"/></symbol>
+    <symbol id="i-digital" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8m-4-4v4"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10M9 20v-6h6v6"/></symbol>
+    <symbol id="i-wear" viewBox="0 0 24 24"><path d="M8 4 3 8l3 4 2-1v9h8v-9l2 1 3-4-5-4c-1 2-7 2-8 0Z"/></symbol>
+    <symbol id="i-shoe" viewBox="0 0 24 24"><path d="M3 16c0-2 1-3.6 2-4.6l3.4 1 1-3.2 3.2 2.2c2 1.3 3.8 2.1 5.8 2.1 1.8 0 2.6.8 2.6 2.5v1H3Z"/><path d="M3 16h18"/></symbol>
+    <symbol id="i-baby" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 15c1 1.5 6 1.5 7 0M12 3c0-1.5 2-1.5 2 0"/></symbol>
+    <symbol id="i-life" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="m5 11 2-5h10l2 5"/><rect x="3" y="11" width="18" height="7" rx="2"/><path d="M6 18v2m12-2v2M6.5 14.5h2m7 0h2"/></symbol>
+    <symbol id="i-care" viewBox="0 0 24 24"><path d="M12 3c3 4 6 7.2 6 11a6 6 0 0 1-12 0c0-3.8 3-7 6-11Z"/><path d="M9.5 15.5c.5 1.3 1.5 2 3 2"/></symbol>
+    <symbol id="i-kitchen" viewBox="0 0 24 24"><path d="M4 10h16v3a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7v-3Zm0 0V7m16 3V7M8 4v3m4-4v4m4-3v3"/></symbol>
+    <symbol id="i-build" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 7h4M10 11h4M10 14.5h.01M10 17.5h.01"/></symbol>
+  </svg>
+
+  <div class="app">
+    <!-- 电脑端侧边导航 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">C</div>
+        <div><div class="brand-name">chenggui 个人清单</div><div class="brand-sub">把生活所需，一件件安排妥当</div></div>
+      </div>
+      <div class="nav-label">清单分类</div>
+      <nav class="side-nav" id="sideNav" aria-label="清单分类"></nav>
+      <div class="side-footer">
+        <div class="storage-card">
+          <div class="storage-title"><svg class="icon" style="width:14px;height:14px"><use href="#i-shield"/></svg>本地自动保存</div>
+          <div class="storage-text">数据仅存在当前浏览器，不上传服务器。换设备可用备份文件迁移。</div>
+          <div class="storage-actions">
+            <button class="ghost-btn" id="sideImport">导入备份</button>
+            <button class="ghost-btn" id="sideExport">导出备份</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- 手机/平板顶部 -->
+      <div class="mobile-top">
+        <div class="mobile-brand"><div class="brand-logo">C</div>chenggui 个人清单</div>
+        <div class="save-state"><i class="dot"></i><span id="mobileSaveLabel">已自动保存</span></div>
+      </div>
+      <div class="mobile-nav-wrap">
+        <nav class="mobile-nav" id="mobileNav" aria-label="清单分类"></nav>
+      </div>
+
+      <header class="topbar">
+        <div>
+          <div class="breadcrumb" id="breadcrumb">首页 / 全部清单</div>
+          <h1 class="page-title" id="pageTitle">全部清单</h1>
+        </div>
+        <div class="top-actions">
+          <span class="save-state" id="topSaveState"><i class="dot"></i><span id="saveLabel">已自动保存</span></span>
+          <button class="btn hide-mobile" id="settingsBtn"><svg class="icon"><use href="#i-shield"/></svg>数据与备份</button>
+          <button class="btn btn-primary" id="addBtn"><svg class="icon"><use href="#i-plus"/></svg>添加产品</button>
+        </div>
+      </header>
+
+      <!-- ===== 资产账视图：所有分类页共用 ===== -->
+      <div id="ledgerView">
+        <section class="dl-hero">
+          <div class="dl-eyebrow" id="lgEyebrow">PERSONAL INVENTORY LEDGER</div>
+          <h2 id="lgTitle">我的物品清单</h2>
+          <p id="lgDesc"></p>
+          <div class="dl-hero-meta" id="lgMeta"></div>
+        </section>
+
+        <div class="dl-kpis">
+          <div class="stat"><div class="stat-label" id="lgKpiYearLabel">今年购入总额</div><div class="stat-value" id="lgKpiYear">¥0</div><div class="stat-foot" id="lgKpiYearFoot"></div></div>
+          <div class="stat"><div class="stat-label" id="lgKpiLastYearLabel">去年购入总额</div><div class="stat-value" id="lgKpiLastYear">¥0</div><div class="stat-foot" id="lgKpiLastYearFoot"></div></div>
+          <div class="stat"><div class="stat-label">购入总额</div><div class="stat-value" id="lgKpiTotal">¥0</div><div class="stat-foot" id="lgKpiTotalFoot"></div></div>
+          <div class="stat"><div class="stat-label">账面每日摊销合计</div><div class="stat-value" id="lgKpiDaily">—</div><div class="stat-foot" id="lgKpiDailyFoot"></div></div>
+          <div class="stat"><div class="stat-label" id="lgKpiFourthLabel">最近购入</div><div class="stat-value" id="lgKpiFourth">—</div><div class="stat-foot" id="lgKpiFourthFoot"></div></div>
+        </div>
+
+        <!-- 仅数码电子：本轮升级结论 -->
+        <div id="digitalConclusions">
+          <section class="dl-section">
+            <div class="dl-section-head"><div><h3>本轮升级结论</h3><div class="dl-sub">结合你的补充：iPhone 18 Pro 给爱人使用，你的主力机是 iPhone 16e。</div></div></div>
+            <div class="dl-decisions">
+              <div class="dl-card">
+                <span class="dl-pill">① 优先评估</span>
+                <h4>显示器 · LG 27UP850</h4>
+                <p>保留 4K 细腻度还是转向高刷，是本轮最值得做的选择。先确定预算与使用重心，再核对候选型号的真实在售参数。</p>
+                <div class="dl-metrics"><span><strong>4K / 60Hz</strong>当前基础规格</span><span><strong>高刷体验</strong>主要升级方向</span></div>
+              </div>
+              <div class="dl-card">
+                <span class="dl-pill mid">② 按负载升级</span>
+                <h4>主机 · 零刻 GTR7 Pro</h4>
+                <p>R7-7840H + 32GB + 1TB。日常办公、写稿与网页任务继续使用；只有本地 AI、多任务或核显负载明显不足时再换。</p>
+                <div class="dl-metrics"><span><strong>¥3,650</strong>购入价格</span><span><strong>2023/6/25</strong>购入时间</span></div>
+              </div>
+              <div class="dl-card">
+                <span class="dl-pill keep">主力机 · 不急着换</span>
+                <h4>iPhone 16e · 你的主力机</h4>
+                <p>A18 性能仍够用，128GB 若无存储焦虑就继续服役。iPhone 18 Pro 是爱人的设备，不纳入你的换机计划。</p>
+                <div class="dl-metrics"><span><strong>A18</strong>当前芯片</span><span><strong>8GB + 128GB</strong>内存存储</span></div>
+              </div>
+              <div class="dl-card">
+                <span class="dl-pill keep">其余外设 · 以稳为主</span>
+                <h4>耳机 / 键盘 / 鼠标维持现状</h4>
+                <p>AirPods Pro 2、G304 与 F99 Pro 继续用；F87 可在手感不满意时精简；2018 年的 AirPods 1st 建议闲置或出掉。</p>
+                <div class="dl-metrics"><span><strong>低优先</strong>其余小件不折腾</span><span><strong>高回报</strong>避免无效预算</span></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 其他分类：升级建议（脚本按分类渲染） -->
+        <div id="catConclusions" hidden></div>
+
+        <!-- 预算占比 + 资产速记 -->
+        <section class="dl-section dl-2col">
+          <div class="dl-panel">
+            <h3 id="lgSpendTitle">预算占比</h3><div class="dl-sub" id="lgSpendSub"></div>
+            <div id="lgSpendBars"></div>
+            <div class="dl-legend" id="lgSpendLegend"></div>
+          </div>
+          <div class="dl-panel">
+            <h3>资产速记</h3><div class="dl-sub">按单价排序，一眼识别高投入单品</div>
+            <div id="lgTopBars"></div>
+            <div class="dl-legend">提示：每日摊销是购入价 ÷ 使用天数，只反映账面摊薄速度，不等于实际贬值速度。</div>
+          </div>
+        </section>
+
+        <!-- 完整清单 -->
+        <section class="dl-section">
+          <div class="dl-section-head">
+            <div><h3 id="lgListTitle">完整清单</h3><div class="dl-sub" id="lgListSub"></div></div>
+            <div class="dl-head-actions">
+              <button class="btn btn-sm" id="lgExportBtn"><svg class="icon"><use href="#i-download"/></svg>导出 CSV</button>
+              <button class="btn btn-sm btn-primary" id="lgAddBtn"><svg class="icon"><use href="#i-plus"/></svg><span id="lgAddBtnText">添加物品</span></button>
+            </div>
+          </div>
+          <div class="dl-toolbar">
+            <div class="search-wrap">
+              <svg class="icon"><use href="#i-search"/></svg>
+              <input class="input" id="lgSearch" type="search" placeholder="搜索名称、规格、品类、渠道或备注…" autocomplete="off" aria-label="搜索">
+            </div>
+            <select class="select" id="lgSort" aria-label="排序方式">
+              <option value="original">清单顺序</option>
+              <option value="price-desc">价格：从高到低</option>
+              <option value="price-asc">价格：从低到高</option>
+              <option value="days-desc">使用天数：从多到少</option>
+              <option value="daily-desc">每日摊销：从高到低</option>
+              <option value="date-desc">最近购入</option>
+            </select>
+          </div>
+          <div class="dl-chips" id="lgChips"></div>
+          <p class="dl-result-meta" id="lgResultMeta"></p>
+          <div class="dl-table-wrap">
+            <div class="dl-table-scroll">
+              <table>
+                <thead><tr id="lgHeadRow"></tr></thead>
+                <tbody id="lgTbody"></tbody>
+              </table>
+            </div>
+            <div class="dl-mobile-cards" id="lgMobileCards"></div>
+            <div class="empty" id="lgEmpty" style="display:none;border:0;border-radius:0">
+              <div class="empty-icon"><svg class="icon"><use href="#i-search"/></svg></div>
+              <h3 id="lgEmptyTitle">没有找到匹配的内容</h3>
+              <p id="lgEmptyDesc">换个关键词或清除筛选试试</p>
+              <button class="btn btn-primary" id="lgEmptyBtn">清空筛选</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 仅数码电子：升级路线 / 候选显示器 / 行动清单 -->
+        <div id="digitalRoadmap">
+          <section class="dl-section">
+            <div class="dl-section-head"><div><h3>升级路线</h3><div class="dl-sub">结论不是「全换」，而是把预算集中在每天都会感知的体验差异上。</div></div></div>
+            <div class="dl-roadmap">
+              <div class="dl-road-step hot"><div class="dl-step-no">STEP 01</div><h4>定显示器预算</h4><p>先选路线：继续 4K，还是转向高刷与办公体验。</p><span class="dl-tag">优先做</span></div>
+              <div class="dl-road-step"><div class="dl-step-no">STEP 02</div><h4>核主机负载</h4><p>GTR7 Pro 能胜任现有工作就不换；卡顿先排查驱动、后台与散热。</p><span class="dl-tag">按需触发</span></div>
+              <div class="dl-road-step"><div class="dl-step-no">STEP 03</div><h4>手机按兵不动</h4><p>16e 继续当你的主力机；18 Pro 给爱人使用。</p><span class="dl-tag">暂缓换机</span></div>
+              <div class="dl-road-step"><div class="dl-step-no">STEP 04</div><h4>外设只做减法</h4><p>AirPods 1st 闲置或出掉；其余手感满意的都留着。</p><span class="dl-tag">低成本收尾</span></div>
+            </div>
+
+            <div class="dl-section-head" style="margin-top:22px">
+              <div><h4>显示器候选 · 对话讨论版</h4><div class="dl-sub">以下型号来自前面的讨论记录；电商在售名称和面板版本变化较快，下单前务必以官方页面复核参数与价格。</div></div>
+            </div>
+            <div class="dl-monitors">
+              <div class="dl-monitor featured">
+                <div class="dl-monitor-route">路线 A · 保留 4K 细腻度</div>
+                <h4>优先找「4K + 高刷 + Type-C」组合</h4>
+                <ul>
+                  <li>保留 27 寸 4K 的文字精细度，改善滑动与多窗口操作流畅度。</li>
+                  <li>重点核对：原生刷新率、面板类型、对比度、Type-C 反向供电功率。</li>
+                  <li>若接驳笔电，还要确认单线连接时的供电是否满足需求。</li>
+                </ul>
+                <div class="dl-note">此前讨论型号：飞利浦 27E2F7901D。本页不把它写成既定唯一答案，建议先核实在售参数与当前售价。</div>
+              </div>
+              <div class="dl-monitor">
+                <div class="dl-monitor-route">路线 B · 平滑替换</div>
+                <h4>LG 27UP850K（同系列思路）</h4>
+                <ul>
+                  <li>外观与桌面使用习惯衔接成本较低，适合只想改善面板与使用体验的人。</li>
+                  <li>不要只凭型号后缀判断升级幅度；尤其核对刷新率是否仍是 60Hz。</li>
+                  <li>若仍是 4K 60Hz，它解决的不是「高刷流畅感」问题。</li>
+                </ul>
+                <div class="dl-note">适合你特别看重 LG 菜单、支架与既有使用习惯的情况。</div>
+              </div>
+              <div class="dl-monitor">
+                <div class="dl-monitor-route">路线 C · 办公护眼与码字</div>
+                <h4>明基 GW2790QT</h4>
+                <ul>
+                  <li>作为 27 寸办公向候选了解，重点体验文字阅读、亮度策略与护眼模式。</li>
+                  <li>购买前核对分辨率与刷新率，不把「护眼」与「高刷」混为一谈。</li>
+                  <li>适合以 PDF、网页、文档为主，不以游戏为主的场景。</li>
+                </ul>
+                <div class="dl-note">若你习惯 LG 4K 的细腻度，换到非 4K 前最好线下看字体验。</div>
+              </div>
+              <div class="dl-monitor">
+                <div class="dl-monitor-route">路线 D · 图文与办公兼顾</div>
+                <h4>华硕 PA278CV</h4>
+                <ul>
+                  <li>可作为偏专业办公、图文处理的备选方向。</li>
+                  <li>下单前确认刷新率、色域覆盖、接口与 Type-C 供电。</li>
+                  <li>更适合以色彩稳定和接口便利为优先的用途。</li>
+                </ul>
+                <div class="dl-note">如果你的第一诉求是高刷，先确认它的刷新率能否满足预期。</div>
+              </div>
+            </div>
+            <div class="dl-panel dl-check-note"><strong>下单前 5 项核对：</strong>① 原生分辨率与刷新率　② 面板与对比度　③ Type-C 反向供电功率　④ 升降旋转与支架占地　⑤ 七天无理由/坏点政策。显示器升级前，也确认零刻与笔记本接口能输出目标规格。</div>
+
+            <div class="dl-2col" style="margin-top:14px">
+              <div class="dl-panel">
+                <div class="dl-section-head" style="margin-bottom:6px">
+                  <div><h4>升级行动清单</h4><div class="dl-sub">勾选状态保存在当前浏览器</div></div>
+                  <button class="btn btn-sm" id="dlResetTasks">重置</button>
+                </div>
+                <div id="dlTaskList"></div>
+                <div class="dl-progress"><div class="dl-progress-track"><div id="dlTaskProgress" style="width:0%"></div></div><span id="dlTaskLabel" style="font-size:12px;color:var(--muted)">0/5</span></div>
+              </div>
+              <div class="dl-panel">
+                <h4>其余升级边界</h4>
+                <div style="margin-top:10px">
+                  <div class="dl-boundary-row"><span><strong>主机</strong> · 出现持续多任务/核显瓶颈再换</span><span class="dl-badge watch">观察</span></div>
+                  <div class="dl-boundary-row"><span><strong>iPhone 16e</strong> · 你的主力机，继续用</span><span class="dl-badge keep">保留</span></div>
+                  <div class="dl-boundary-row"><span><strong>iPhone 18 Pro</strong> · 爱人使用</span><span class="dl-badge keep">不动</span></div>
+                  <div class="dl-boundary-row"><span><strong>AirPods 1st</strong> · 年代久，可清理</span><span class="dl-badge upgrade">出掉/闲置</span></div>
+                  <div class="dl-boundary-row"><span><strong>键盘鼠标耳机小件</strong> · 手感与功能正常就不换</span><span class="dl-badge keep">保留</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 其他分类：升级路线（脚本按分类渲染） -->
+        <div id="catRoadmap" hidden></div>
+      </div>
+
+      <!-- ===== 装机指南视图 ===== -->
+      <div id="buildView" hidden>
+        <section class="dl-hero">
+          <div class="dl-eyebrow" id="bdEyebrow">DESKTOP BUILD GUIDE · 2026</div>
+          <h2>万元台式机装机方案</h2>
+          <p>以本地 AI 为主、兼顾日常与游戏：R7 9700X + RTX 5060 Ti 16G，整机约 ¥9,876。显示器、键鼠、音箱全部沿用现有设备；GTR7 的 1TB 固态拆来做副盘。</p>
+          <div class="dl-hero-meta">整理自飞书文档《2026 装机指南（AI 工作向）》（更新 2026-11-27）｜行情价按 2026-12-25 检索｜状态：待购，暂不计入资产账</div>
+        </section>
+
+        <div class="dl-kpis">
+          <div class="stat"><div class="stat-label">整机预算</div><div class="stat-value">¥9,876</div><div class="stat-foot">不含显示器与外设，另加装机耗材约 ¥30</div></div>
+          <div class="stat"><div class="stat-label">核心显卡</div><div class="stat-value">16GB</div><div class="stat-foot">RTX 5060 Ti 16G · GDDR7</div></div>
+          <div class="stat"><div class="stat-label">能跑的模型</div><div class="stat-value">32B Q4</div><div class="stat-foot">14B Q8 舒服，32B Q4 紧但能跑</div></div>
+          <div class="stat"><div class="stat-label">购买状态</div><div class="stat-value" style="color:var(--brand);font-size:22px">待购</div><div class="stat-foot">还没买，买完再录入「数码电子」</div></div>
+        </div>
+
+        <section class="dl-section" style="margin-top:14px">
+          <div class="dl-section-head"><div><h3>先看结论</h3><div class="dl-sub">结合现有设备：MacBook Air M5（16+512）负责移动，零刻 GTR7 Pro（R7-7840H / 32G / 1TB）核显跑不动本地大模型，台式机补的是「独显 + 可升级」。</div></div></div>
+          <div class="dl-decisions">
+            <div class="dl-card">
+              <span class="dl-pill">① 为什么现在配</span>
+              <h4>短板是显卡，不是 CPU</h4>
+              <p>GTR7 Pro 的 780M 核显靠共享内存，7B 模型只能个位数 token/s，14B 以上基本不可用；加内存、换硬盘解决不了。M5 Air 适合移动办公，不适合长时间满载推理。</p>
+              <div class="dl-metrics"><span><strong>16GB</strong>独显显存</span><span><strong>¥9,876</strong>整机预算</span></div>
+            </div>
+            <div class="dl-card">
+              <span class="dl-pill mid">② 钱花在显存上</span>
+              <h4>RTX 5060 Ti 16G 是甜点</h4>
+              <p>同预算优先保显卡，CPU 用 R7 9700X（8C16T，65W）足够喂卡，双塔风冷就能压住，不必上水冷，也不必加钱到 9800X3D。</p>
+              <div class="dl-metrics"><span><strong>¥4,099</strong>显卡参考价</span><span><strong>65W</strong>9700X TDP</span></div>
+            </div>
+            <div class="dl-card">
+              <span class="dl-pill keep">③ 现有设备怎么用</span>
+              <h4>GTR7 转岗，不淘汰</h4>
+              <p>GTR7 的 1TB NVMe 拆下来装进新机做模型盘（32GB 内存是笔记本 SO-DIMM，不能插台式机）；空出来的 GTR7 有双 2.5G 网口，适合做软路由 / NAS。</p>
+              <div class="dl-metrics"><span><strong>+1TB</strong>副盘免费用</span><span><strong>0 元</strong>显示器键鼠沿用</span></div>
+            </div>
+            <div class="dl-card">
+              <span class="dl-pill mid">④ 2026 年 12 月行情</span>
+              <h4>内存正处在高位</h4>
+              <p>32GB(16G×2) DDR5-6000 套条已涨到 ¥1,700 起（一年前约 ¥500）；2TB PCIe4.0 固态 ¥1,500–1,900。所以先上 32GB + 1TB，等 2027 价格回落再考虑补 64GB。</p>
+              <div class="dl-metrics"><span><strong>¥1,723</strong>32G 内存参考</span><span><strong>¥969</strong>1TB 固态</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="dl-section">
+          <div class="dl-section-head"><div><h3>万元配置单</h3><div class="dl-sub">价格按 2026-12-25 京东 / 天猫等渠道检索到的参考价，硬件价格日波动大，下单前请以实时页面为准。</div></div></div>
+          <div class="dl-table-wrap">
+            <div class="dl-table-scroll">
+              <table>
+                <thead><tr><th>部件</th><th>推荐型号</th><th>关键规格</th><th>参考价</th><th>选它的理由</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>CPU</strong></td><td>AMD 锐龙 R7 9700X（散片，店保 3 年）</td><td>8C16T · 65W · AM5</td><td><strong>¥1,399</strong></td><td>喂卡足够、发热低；盒装 ¥1,579，多 ¥180 买三年全国联保。</td></tr>
+                  <tr><td><strong>主板</strong></td><td>微星 B650M GAMING PLUS WIFI</td><td>AM5 · DDR5 · 双 M.2 · WiFi6</td><td><strong>¥729</strong></td><td>供电带得动 9700X，B650 平台后续还能换 9000 系。</td></tr>
+                  <tr><td><strong>内存</strong></td><td>金百达 银爵 32GB（16G×2）</td><td>DDR5-6000 · C36 · 国产颗粒</td><td><strong>¥1,723</strong></td><td>先 2 条 16G 开 EXPO，插 A2/B2 槽；别插满 4 条降频。</td></tr>
+                  <tr><td><strong>显卡</strong></td><td>映众 RTX 5060 Ti 16G（曜夜 / 冰龙）或 万丽 星云 16G</td><td>16GB GDDR7 · 128bit · 8Pin</td><td><strong>¥4,099</strong></td><td>16G 显存可跑 14B Q8 / 32B Q4；12 月行情区间约 ¥3,700–4,700。</td></tr>
+                  <tr><td><strong>固态</strong></td><td>雷克沙 TL 1TB PCIe 4.0</td><td>M.2 2280 · PCIe4.0x4</td><td><strong>¥969</strong></td><td>只买系统盘；GTR7 原 1TB 拆下做模型盘，合计 2TB 不额外花钱。</td></tr>
+                  <tr><td><strong>电源</strong></td><td>微星 MAG A750GL PCIE5</td><td>750W · 金牌全模 · ATX3.1</td><td><strong>¥569</strong></td><td>5060 Ti 建议 600W，750W 留余量；电源是保险，别省。</td></tr>
+                  <tr><td><strong>散热</strong></td><td>利民 PA120 SE 双塔风冷</td><td>双塔六热管 · 高度 155mm</td><td><strong>¥159</strong></td><td>压 65W 的 9700X 绰绰有余，比廉价水冷省心。</td></tr>
+                  <tr><td><strong>机箱</strong></td><td>先马 平头哥 M2 / 爱国者 星璨 中塔</td><td>ATX 中塔 · 前置进风 · 限长 ≥330mm</td><td><strong>¥229</strong></td><td>风道优先，能装下 310mm 三风扇显卡和 155mm 风冷。</td></tr>
+                  <tr style="background:#f7faf8"><td colspan="3"><strong>整机合计（8 项，未含外设）</strong></td><td colspan="2"><strong>¥9,876</strong>　约 1 万元，余量约 ¥124 用于硅脂 / 扎带等耗材</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="dl-check-note"><strong>没算进去的：</strong>显示器沿用 LG 27UP850（4K 60Hz），键盘沿用狼蛛 F99 Pro / F87，鼠标罗技 G304，音箱小米智能音箱 Pro，摄像头与线材也沿用——这些在「数码电子」里已有，不需要重复买。</div>
+        </section>
+
+        <section class="dl-section dl-2col">
+          <div class="dl-panel">
+            <h3>可加减的选项</h3><div class="dl-sub">按优先级排，先保证显卡和电源</div>
+            <div style="margin-top:10px">
+              <div class="dl-boundary-row"><span><strong>CPU 换盒装</strong> · +¥180，三年全国联保</span><span class="dl-badge keep">建议</span></div>
+              <div class="dl-boundary-row"><span><strong>固态换 2TB TLC</strong> · 雷克沙 ARES 2TB ¥1,889，+¥920</span><span class="dl-badge watch">有余钱再加</span></div>
+              <div class="dl-boundary-row"><span><strong>内存升 64GB</strong> · 32G×2 现价 ¥5,900 起</span><span class="dl-badge mute">现在不买</span></div>
+              <div class="dl-boundary-row"><span><strong>显卡升 RTX 5070</strong> · 现价 ¥8,000 起（首发 ¥4,499）</span><span class="dl-badge mute">溢价太高</span></div>
+              <div class="dl-boundary-row"><span><strong>二手 RTX 3090 24G</strong> · 显存大但矿卡多、功耗 350W</span><span class="dl-badge upgrade">不懂验货别碰</span></div>
+            </div>
+          </div>
+          <div class="dl-panel">
+            <h3>下单前兼容性核对</h3><div class="dl-sub">逐项确认，避免装不上</div>
+            <ul style="margin:10px 0 0;padding-left:18px;font-size:12.5px;line-height:1.9;color:var(--muted)">
+              <li>显卡长度：双风扇约 240mm、三风扇约 310mm，机箱限长要 ≥330mm。</li>
+              <li>显卡外接供电是单 8Pin（不是 12V-2x6），电源原生线即可。</li>
+              <li>内存 2 条插 A2/B2，BIOS 里开 EXPO 到 DDR5-6000。</li>
+              <li>M.2：主板有双插槽，新 1TB 装系统，GTR7 的 1TB 做模型盘。</li>
+              <li>风冷高度 155mm，机箱散热器限高要 ≥160mm。</li>
+              <li>点亮后 BIOS 开 Above 4G Decoding 与 Resizable BAR。</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="dl-section">
+          <div class="dl-section-head"><div><h3>购买与装机路线</h3><div class="dl-sub">下单顺序按「价格波动大 → 稳定件」排，避免凑单买错。</div></div></div>
+          <div class="dl-roadmap">
+            <div class="dl-road-step hot"><div class="dl-step-no">STEP 01</div><h4>先锁显卡和板 U</h4><p>RTX 5060 Ti 16G 与 9700X + B650M 套装比价，避开首发溢价，优先自营 / 支持个人送保。</p><span class="dl-tag">最先买</span></div>
+            <div class="dl-road-step"><div class="dl-step-no">STEP 02</div><h4>再买内存固态电源</h4><p>32G 套条、1TB 固态、750W 电源、双塔风冷与机箱同店凑单，核对发货与保修。</p><span class="dl-tag">一并下单</span></div>
+            <div class="dl-road-step"><div class="dl-step-no">STEP 03</div><h4>装机与调优</h4><p>Win11 + WSL2，装 NVIDIA Studio 驱动（不是 Game Ready），先跑通 7B 模型记下 tokens/s 基线。</p><span class="dl-tag">装完必做</span></div>
+            <div class="dl-road-step"><div class="dl-step-no">STEP 04</div><h4>迁移与二次利用</h4><p>GTR7 的 1TB 拆下装新机做副盘；GTR7 改装 PVE / NAS / OpenWrt 当软路由。系统全新装，不克隆旧盘。</p><span class="dl-tag">收尾</span></div>
+          </div>
+        </section>
+
+        <section class="dl-section">
+          <div class="dl-section-head"><div><h3>原指南要点 · 2026 装机指南（AI 工作向）</h3><div class="dl-sub">原文来自飞书云盘《2026 装机指南.md》，更新 2026-11-27；以下为浓缩版，方便与配置单对照。</div></div></div>
+          <div class="dl-table-wrap">
+            <div class="dl-table-scroll">
+              <table>
+                <thead><tr><th>显存</th><th>实际能跑</th><th>代表型号（2026 在售）</th><th>备注</th></tr></thead>
+                <tbody>
+                  <tr><td>8GB</td><td>7B Q4 勉强，14B 要卸载</td><td>RTX 5060</td><td>不建议作为 AI 主力</td></tr>
+                  <tr><td>12GB</td><td>14B Q4 舒服，32B 要卸载</td><td>RTX 5070</td><td>预算紧的折中</td></tr>
+                  <tr><td><strong>16GB</strong></td><td><strong>14B Q8 / 32B Q4</strong></td><td><strong>RTX 5060 Ti 16G</strong> / 5070 Ti / 5080</td><td><strong>性价比甜点，本方案主选</strong></td></tr>
+                  <tr><td>24GB</td><td>32B Q4 很舒服</td><td>二手 3090 / 4090</td><td>矿卡风险，需验货；功耗高</td></tr>
+                  <tr><td>32GB</td><td>32B Q8，70B 可部分卸载</td><td>RTX 5090</td><td>价格和功耗都上一个台阶</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="dl-2col" style="margin-top:14px">
+            <div class="dl-panel">
+              <h3>平台选择：AM5 还是 LGA1851</h3>
+              <div style="margin-top:8px;font-size:12.5px;line-height:1.8;color:var(--muted)">
+                <p style="margin:0 0 6px"><strong style="color:var(--ink)">AMD AM5（本方案）</strong>：B650 / B850，仅 DDR5，平台寿命长，内存调校成熟；预算优先给显卡时，R7 9700X 够用且不热。</p>
+                <p style="margin:0"><strong style="color:var(--ink)">Intel LGA1851</strong>：B860 / Z890，多核生产力强、带 NPU；经常数据清洗、批量脚本或多开虚拟机时才考虑 Ultra 7 265K / R9 9950X。</p>
+              </div>
+            </div>
+            <div class="dl-panel">
+              <h3>2026 年的坑</h3>
+              <ul style="margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.85;color:var(--muted)">
+                <li>内存涨价周期：DRAM 供需紧张，别按两年前的价做预算。</li>
+                <li>显卡首发溢价：新卡上市前 1–2 个月价格虚高，等回落再买。</li>
+                <li>电源别省：ATX3.1 金牌起步，杂牌电源故障可能连带烧显卡。</li>
+                <li>AI 用途选 DIY：整机常锁死电源和主板，后期换卡受限。</li>
+                <li>别迷信水冷：中端 U 优质双塔风冷更省心。</li>
+              </ul>
+            </div>
+          </div>
+          <div class="dl-check-note"><strong>买之前记住三句话：</strong>① 先定显存，再定其他；② 电源和散热是保险，不是性能；③ 不追首发，等 1–2 个月价格回落、BIOS 也成熟。<br>原文档：飞书云盘《2026 装机指南.md》（2026-11-27 更新）。</div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- 弹窗 -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal" id="modalBox">
+      <div class="modal-head">
+        <h3 id="modalTitle">添加产品</h3>
+        <button class="modal-close" id="modalClose" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  <div class="toast-box" id="toastBox" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'chenggui-asset-list-v2';
+      const LEDGER_TASK_KEY = 'device-ledger-tasks';
+      const CATEGORIES = [
+        { id: 'digital', name: '数码电子', icon: 'digital', color: '#3568c0', bg: '#eaf1fd', desc: '电脑、手机、平板、外设与智能硬件' },
+        { id: 'home', name: '家装', icon: 'home', color: '#b26a35', bg: '#faf0e6', desc: '家具、家电、灯具与软装布置' },
+        { id: 'wear', name: '穿', icon: 'wear', color: '#a04f88', bg: '#f8ecf5', desc: '衣服、内衣、配饰与鞋履' },
+        { id: 'care', name: '洗护', icon: 'care', color: '#7a64b5', bg: '#f0edfb', desc: '洗面、护肤、个护与床品' },
+        { id: 'kitchen', name: '厨房', icon: 'kitchen', color: '#c15b45', bg: '#fceeea', desc: '厨具、粮油与厨房消耗' },
+        { id: 'baby', name: '娃用品', icon: 'baby', color: '#3b87a6', bg: '#e8f5fa', desc: '喂养、洗护与带娃装备' },
+        { id: 'life', name: '生活', icon: 'life', color: '#527d4f', bg: '#ecf5eb', desc: '物业、话费、网络与订阅' },
+        { id: 'car', name: '车', icon: 'car', color: '#566376', bg: '#edf0f5', desc: '购车、加油、车位与保险' }
+      ];
+      const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+      /* 各分类升级建议（数码电子沿用页面里的固定版块） */
+      const CAT_UPGRADE = {
+        home: {
+          sub: '2024 年搬家已把大件打齐，接下来的重点不是再买，而是补全记录、把小件的分工定下来。',
+          conclusions: [
+            { pill: '① 大件已落地', tone: 'keep', title: '家电家具 · 2024 年集中购齐', desc: '2024 年 9–10 月集中购入约 ¥40,177：电视、冰箱、洗衣机、洗碗机、热水器、床与床垫一次到位，属于一次性打底投入，短期不需要再添大件。', m: [['¥40,177', '2024 年集中支出'], ['9 件', '单价 ¥2,600 以上']] },
+            { pill: '② 清洁小电分工', tone: '', title: '扫地机 / 吸尘器 / 净化器 / 迷你洗衣机', desc: '云J5 扫地机做日常、友望吸尘器管床褥缝隙、小米净化器管空气、米家迷你洗衣机专洗宝宝衣物；四台各有分工，用顺手前不加新。', m: [['¥5,386', '清洁与环境家电'], ['4 件', '各管一件事']] },
+            { pill: '③ 先补记录', tone: 'mid', title: '6 件旧家电还没记价格', desc: '电饭煲、电热水壶、空气炸锅、微波炉、人体工学椅、前置过滤器未记录价格与年份；补上大致金额后，年度总额和日均摊销才完整。', m: [['6 项', '未记录价格'], ['¥0', '当前计入金额']] },
+            { pill: '④ 旧件留意', tone: 'keep', title: '2019 年的小米直白吹风机', desc: '已使用近 8 年，2024 年已添徕芬做主力；旧机可留作备用或出二手。其余 2024–2026 年购入的家电都在寿命早期。', m: [['2019', '最早一件'], ['近 8 年', '已使用']] }
+          ],
+          roadSub: '大件不动、小件分工、旧件清理，家装这一栏的升级以「补记录」为主。',
+          roadmap: [
+            { hot: true, title: '清点未记价家电', desc: '给电饭煲、空气炸锅、微波炉、人体工学椅等 6 件补上购入年份和大致价格，预算占比才准确。', tag: '优先补齐' },
+            { title: '清洁设备定分工', desc: '扫地机日常、吸尘器缝隙床褥、迷你洗衣机专洗小件，各司其职，不再重复买。', tag: '按需触发' },
+            { title: '旧件清理出二手', desc: '2019 年吹风机、重复灯具按使用频率决定去留，闲置就出掉回血。', tag: '低成本收尾' },
+            { title: '大件用坏再换', desc: '电视、冰箱、洗衣机、洗碗机按 8–10 年寿命用，换新前先看维修报价。', tag: '长期观察' }
+          ]
+        },
+        wear: {
+          sub: '43 件里有 8 件卫衣、6 双鞋，总量不缺；接下来靠「固定回购 + 按季淘汰」控住支出。',
+          conclusions: [
+            { pill: '① 基本款为主', tone: 'keep', title: '优衣库 / 李宁 / 安踏打底', desc: 'T 恤、卫衣、裤子集中在优衣库、李宁与安踏，单价多在 ¥70–175，都是可以反复回购的日常款；合计 ¥6,811.34，平均单件约 ¥158。', m: [['¥6,811', '43 件合计'], ['¥158', '平均单件']] },
+            { pill: '② 2023 年是高峰', tone: 'mid', title: '2023 年买了 ¥3,768', desc: '2023 年集中购入约 ¥3,768，占穿类总额 55%；2024–2026 年明显收敛，2026 年只添了一件安踏卫衣 ¥94，衣柜已经够穿。', m: [['¥3,768', '2023 年支出'], ['55%', '占穿类总额']] },
+            { pill: '③ 消耗品固定回购', tone: 'mid', title: '焦内内裤 · 袜子', desc: '焦内内裤买了 4 单，300S 备注「偏硬，不再复购」，311 系列复购稳定；内裤袜子建议 6–12 个月成批换新，固定回购 311 即可。', m: [['4 单', '焦内内裤'], ['6–12 月', '换新周期']] },
+            { pill: '④ 鞋只留常穿', tone: 'keep', title: '6 双运动鞋 · Nike 占 3 双', desc: 'Nike 三双购于 2022–2023 年，安踏两双 2025 年新款是现役主力；鞋类合计 ¥1,784，旧 Nike 鞋底老化就优先淘汰，不急着添新。', m: [['¥1,784', '鞋类合计'], ['6 双', '在册运动鞋']] }
+          ],
+          roadSub: '衣服鞋够穿的前提下，穿的升级 = 补记录 + 到期淘汰。',
+          roadmap: [
+            { hot: true, title: '补全 6 项缺价', desc: '保暖内衣、睡衣、拖鞋、枕头、床单、袜子没记价格，补上后能看出真实年均。', tag: '优先补齐' },
+            { title: '内裤袜子半年一换', desc: '固定焦内 311 系列，避开偏硬款；袜子按季成批补，不囤多。', tag: '固定节奏' },
+            { title: '旧鞋先淘汰', desc: '2022–2023 年的 Nike 先看鞋底磨损，坏了再买、不提前囤鞋。', tag: '按需替换' },
+            { title: '外套穿满周期', desc: '羽绒服、棉服、夹克单价高、更新慢，保养得当穿 4–5 年再评估。', tag: '长期观察' }
+          ]
+        },
+        care: {
+          sub: '洗护 19 项合计 ¥1,511.04，以小电器 + 消耗品为主；重点是给 7 项常耗品补价。',
+          conclusions: [
+            { pill: '① 小电器为主', tone: 'keep', title: '牙刷 / 冲牙器 / 剃须刀', desc: '徕芬牙刷 ¥275、米家冲牙器 ¥143、米家 S500 剃须刀 ¥95，都是百元级个护电器；坏一件换一件即可，不用升级。', m: [['¥513', '3 件个护电器'], ['百元级', '单件区间']] },
+            { pill: '② 常耗品没记价', tone: 'mid', title: '毛巾 / 牙刷 / 沐浴露等 7 项', desc: '毛巾、牙刷、沐浴露、身体乳、湿纸巾、卫生纸、垃圾袋 7 项未记价格；它们才是每月真正常花的钱，补上单价后年度支出才准。', m: [['7 项', '未记录价格'], ['¥269', '2026 年已记支出']] },
+            { pill: '③ 刚需补货不囤', tone: 'keep', title: '洗面奶 · 牙膏', desc: '2026 年只补了 freeplus 洗面奶 ¥102 和狮王含氟牙膏 ¥18，都是刚需；用完再买、不追新品，避免开封过期。', m: [['¥120', '2026 年补货'], ['2 项', '刚需消耗']] },
+            { pill: '④ 床品已用 3–4 年', tone: 'keep', title: '枕头 · 床单', desc: '睡眠博士枕头 2023 年、床单 2022–2023 年购入，已用 3–4 年；床品建议 3–5 年轮换，枕头塌陷可优先换。', m: [['3–4 年', '床品使用年限'], ['3 件', '在册床品']] }
+          ],
+          roadSub: '洗护不买贵的，只买对的：补记录、定周期、旧件淘汰。',
+          roadmap: [
+            { hot: true, title: '给 7 项消耗品记价', desc: '毛巾、牙刷、沐浴露等记下常用单价，洗护年均支出才真实。', tag: '优先补齐' },
+            { title: '刷头 / 喷嘴按期换', desc: '牙刷刷头 3 个月、冲牙器喷嘴 3 个月、剃须刀头半年到一年一换。', tag: '固定节奏' },
+            { title: '床品 3–5 年轮换', desc: '枕头塌陷先换枕头，床单起球再换床单，不整套一起买。', tag: '按需替换' },
+            { title: '小电器用坏再换', desc: '牙刷、冲牙器、剃须刀都是百元件，坏了再买同价位即可。', tag: '长期观察' }
+          ]
+        },
+        kitchen: {
+          sub: '厨房 10 项只记了 ¥700 的饮用水，柴米油盐 8 项没记价，是整张表里记录最不完整的分类。',
+          conclusions: [
+            { pill: '① 记录最不全', tone: '', title: '10 项里 8 项没价格', desc: '只有娃哈哈矿泉水 ¥440 与纯净水 ¥260 有价格；米、油、盐、酱油、醋、耗油、干辣椒、香料 8 项未记价，导致厨房分类看起来几乎不花钱。', m: [['8 项', '未记录价格'], ['¥700', '当前计入金额']] },
+            { pill: '② 喝水按周期补', tone: 'keep', title: '矿泉水 + 纯净水', desc: '2025 年纯净水 ¥260、2026 年矿泉水 ¥440，一年补 1–2 次；按喝水速度下单，不为凑单囤太多。', m: [['¥700', '两年饮水支出'], ['2 单', '记录笔数']] },
+            { pill: '③ 做饭刚需有清单', tone: 'keep', title: '米 / 油 / 调料', desc: '米、菜籽油、盐、酱油、醋、耗油、干辣椒、香料已在册，缺货看清单补，避免重复买。', m: [['8 项', '基础调料'], ['按清单', '缺啥补啥']] },
+            { pill: '④ 锅刀 2026 年已换新', tone: 'mid', title: '炊大黄铁锅 · 9CR18 刀具', desc: '铁锅 ¥169、刀具 ¥89 都是 2026 年新添，正常用 3–5 年；这段时间不需要再买同类。', m: [['¥258', '2026 年新添'], ['3–5 年', '预计使用']] }
+          ],
+          roadSub: '厨房金额小但频率高：先记大额单价，再按周期补货。',
+          roadmap: [
+            { hot: true, title: '先记油米单价', desc: '至少把米、食用油的常用单价记上，厨房年度支出才有参考。', tag: '优先补齐' },
+            { title: '饮水按周期补', desc: '喝完再下单，一年 1–2 次；同时记下单价方便比价。', tag: '固定节奏' },
+            { title: '锅刀用满周期', desc: '2026 年新换的铁锅和刀具，用满 3–5 年再评估。', tag: '按需触发' },
+            { title: '调料看清单补', desc: '缺啥补啥、不囤不重复买，避免放过期。', tag: '低成本收尾' }
+          ]
+        },
+        baby: {
+          sub: '10 件均购于 2025-12 至 2026-03 出生前后，合计 ¥2,355.61；大件已齐，接下来是消耗品补货。',
+          conclusions: [
+            { pill: '① 遛娃车占七成', tone: '', title: '遛娃车 ¥1,700', desc: '占娃用品总额 72%，可从出生用到 3 岁左右，属于长期大件；目前没有添第二辆的需求。', m: [['¥1,700', '遛娃车'], ['72%', '占分类总额']] },
+            { pill: '② 奶瓶奶嘴高频', tone: 'mid', title: '贝亲奶瓶 4 个 + 奶嘴 1 个', desc: '奶瓶 160ml×1、240ml×3，加奶嘴共 ¥429.21；奶嘴 1–3 个月换、奶瓶约 6 个月换。宝宝已满 1 岁，应确认已过渡到大流量奶嘴或吸管杯。', m: [['¥429', '5 件奶瓶奶嘴'], ['4 个', '在册奶瓶']] },
+            { pill: '③ 护理刚需已齐', tone: 'keep', title: '护臀膏 / 洗澡盆 / 耳温枪', desc: '拜耳护臀膏、IUU 洗澡盆、可孚耳温枪均已备齐；护臀膏是消耗品，快用完再补，体温计长期用。', m: [['¥219', '护理 3 件'], ['1 项', '待补货消耗品']] },
+            { pill: '④ 全部 1 岁内购入', tone: 'keep', title: '出生前后一次备齐', desc: '10 件全部购于出生前后 3 个月，属于一次性备齐；此后以奶嘴、护臀膏、洗手液等小件补货为主。', m: [['10 件', '全部在册'], ['0 项', '未记录价格']] }
+          ],
+          roadSub: '大件已经到位，接下来只做消耗品补货和尺码检查。',
+          roadmap: [
+            { hot: true, title: '检查奶嘴尺码', desc: '宝宝已 1 岁，确认奶嘴/奶瓶已换大号或转吸管杯，旧的及时退役。', tag: '优先确认' },
+            { title: '消耗品按周期补', desc: '护臀膏、洗手液快用完再买；奶嘴 1–3 个月一换。', tag: '固定节奏' },
+            { title: '奶瓶分批换新', desc: '4 个奶瓶轮换用，满 6 个月的先换，不用一次全换。', tag: '按需替换' },
+            { title: '大件用到 3 岁', desc: '遛娃车、洗澡盆继续用，不添同类大件。', tag: '长期观察' }
+          ]
+        },
+        life: {
+          sub: '5 项都是周期性支出，合计 ¥6,132.55；没有日期字段，不参与日均摊销，看年度总额即可。',
+          conclusions: [
+            { pill: '① 物业费是最大头', tone: 'keep', title: '物业费 ¥4,516.68', desc: '2025-06 至 2026-12 共 19 期，每月 ¥237.72，折合一年约 ¥2,853；属于刚性开销，2027 年续缴时再记一笔。', m: [['¥4,517', '已记 19 期'], ['¥237.72', '每月']] },
+            { pill: '② 通讯月均约 ¥38', tone: 'keep', title: '移动 + 电信', desc: '两张卡 13 期合计 ¥496.27，月均约 ¥38；准备注销移动卡前，先确认合约期、宽带和账号绑定。', m: [['¥496', '13 期合计'], ['¥38/月', '通讯月均']] },
+            { pill: '③ 工具订阅可调', tone: 'mid', title: '科学上网 + AI 费用', desc: '科学上网 ¥637（2026-10、11 两月）+ AI 费用 ¥482.6（2026-07 至 11 共 4 笔），合计 ¥1,119.6，是唯一可自由调节的部分。', m: [['¥1,120', '两项合计'], ['¥637', '科学上网']] },
+            { pill: '④ 年度续费记账即可', tone: 'keep', title: '没有日期字段', desc: '这 5 项没有具体日期，无法算使用天数；2027 年续费时补一笔记账，保持年度可比。', m: [['5 项', '周期支出'], ['0 项', '记录日期']] }
+          ],
+          roadSub: '生活支出大多是刚需，能优化的只有通讯和订阅。',
+          roadmap: [
+            { hot: true, title: '核对移动卡合约', desc: '注销前确认合约期、宽带与绑定账号，避免违约金或断网。', tag: '优先确认' },
+            { title: '订阅按月复盘', desc: '科学上网与 AI 工具按月看是否高频使用，不用就停。', tag: '按需触发' },
+            { title: '续费时记一笔', desc: '物业费、手机费续缴时记一笔，保持每年可比。', tag: '固定节奏' },
+            { title: '通讯降到最低资费', desc: '主卡保留必要套餐，副卡保号即可。', tag: '低成本收尾' }
+          ]
+        },
+        car: {
+          sub: '5 项合计 ¥153,345.21，其中购车款占 90.9%；日常用车成本主要是保险、车位和加油。',
+          conclusions: [
+            { pill: '① 购车是一次性大额', tone: 'keep', title: '星越 L ¥139,467.91', desc: '2025-08-29 购入，车价加首年保险落地约 ¥14.4 万；属于一次性资产支出，之后看年度持有成本即可。', m: [['¥139,468', '购车价'], ['90.9%', '占车类总额']] },
+            { pill: '② 保险逐年下降', tone: 'mid', title: '2025 ¥4,500 → 2026 ¥3,070', desc: '次年保费降 ¥1,430，约 -32%；续保时保持险种对比，多问两家，别默认续原方案。', m: [['¥3,070', '2026 年保费'], ['-32%', '较首年']] },
+            { pill: '③ 加油 7 次', tone: 'keep', title: '最近 2026-10-31 加 95# ¥260', desc: '2025-08 至 2026-10 共 7 次加油合计 ¥2,067.3，月均约 ¥137；继续按次记账，可以算出真实油耗与每公里成本。', m: [['¥2,067', '7 次加油'], ['¥137/月', '加油月均']] },
+            { pill: '④ 车位按期付费', tone: 'keep', title: '租车位 ¥4,240', desc: '已记 4 期（960×3 + 1,360）；年度固定持有成本 ≈ 保险 + 车位 + 加油。', m: [['¥4,240', '已记 4 期'], ['2025-10', '起租']] }
+          ],
+          roadSub: '车已经买好，接下来的建议只围绕「续保、加油记账、保养」三件事。',
+          roadmap: [
+            { hot: true, title: '续保前比价', desc: '2026 年保费已降 32%，2027 年续保继续比价，险种按需保留。', tag: '优先确认' },
+            { title: '加油按次记账', desc: '每次加油记金额，年底能算出真实油耗和每公里成本。', tag: '固定节奏' },
+            { title: '车位续费谈价', desc: '下次续费前确认价格，能月付就不一次付全年。', tag: '按需触发' },
+            { title: '保养按手册走', desc: '按官方保养周期做，不额外加项目。', tag: '长期观察' }
+          ]
+        }
+      };
+      /* 旧数据兼容：衣柜 / 鞋 已合并为「穿」 */
+      const CAT_ALIAS = { wardrobe: 'wear', shoes: 'wear' };
+
+      /* 数据来源：2026个人购物清单.xlsx（共 155 条） */
+      const SEED_ITEMS = /*__SEED__*/[{"cat":"home","kind":"冰箱","name":"美的M60 457","spec":"","channel":"JD","date":"2024-10-14","price":3878.0,"qty":1,"note":"","id":"e1","advice":"厨房核心大件，寿命 10 年以上；2024 年购入还在寿命早期，不用考虑换新。"},{"cat":"home","kind":"洗衣机","name":"小天鹅TD100RVIC","spec":"","channel":"JD","date":"2024-10-14","price":3712.0,"qty":1,"note":"","id":"e2","advice":"洗烘主力，正常寿命 8–10 年；定期清理门封胶圈和滤网。"},{"cat":"home","kind":"洗衣机","name":"米家迷你洗衣机pro 3kg","spec":"","channel":"PDD","date":"2025-12-19","price":618.0,"qty":1,"note":"","id":"e3","advice":"¥618 的 3kg 迷你洗衣机，专洗宝宝衣物或小件；分开洗更卫生，按需用即可。"},{"cat":"home","kind":"热水器","name":"卡萨帝CW3 16L","spec":"","channel":"JD","date":"2024-10-14","price":3622.0,"qty":1,"note":"","id":"e4","advice":"16L 燃气热水器，8–10 年寿命；每年检查一次燃气接口与排烟更安心。"},{"cat":"home","kind":"电饭煲","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e5","advice":"未记录价格和年份；家中天天要用的基础电器，能正常煮饭就继续用，坏了再换。"},{"cat":"home","kind":"电炖锅","name":"小熊","spec":"","channel":"JD","date":"2026-01-06","price":123.44,"qty":1,"note":"","id":"e6","advice":"2026 年新添的厨房小件，炖母子汤/辅食方便；正常用，不必再买同类。"},{"cat":"home","kind":"电热水壶","name":"米家","spec":"","channel":"抽奖","date":"","price":0.0,"qty":1,"note":"","id":"e7","advice":"抽奖得来的米家热水壶；水垢多时用柠檬酸除垢，功能正常不换。"},{"cat":"home","kind":"空气炸锅","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e8","advice":"未记录价格；日常少油复热用，内胆不粘涂层花掉再考虑换。"},{"cat":"home","kind":"微波炉","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e9","advice":"未记录价格；热饭刚需，只要能正常加热就继续用，不必追新。"},{"cat":"home","kind":"铁锅","name":"炊大黄316","spec":"","channel":"PDD","date":"2025-12-14","price":169.0,"qty":1,"note":"","id":"e10","advice":"¥169 炊大黄 316 铁锅，2026 年新换；开锅养锅得当可以用很多年，无需再添炒锅。"},{"cat":"home","kind":"刀具","name":"德国9CR18","spec":"","channel":"PDD","date":"2026-01-11","price":89.0,"qty":1,"note":"十八子作三合钢桑刀","id":"e11","advice":"¥89 德国 9CR18 三合钢，2026 年新添；用后擦干，钝了磨一下继续用。"},{"cat":"home","kind":"温度计","name":"米家3","spec":"","channel":"JD","date":"2026-01-04","price":47.8,"qty":1,"note":"","id":"e12","advice":"米家温湿度计 ¥47.8，小件按需使用，电池一年一换。"},{"cat":"home","kind":"插座","name":"公牛1转2","spec":"","channel":"PDD","date":"2026-01-15","price":31.1,"qty":1,"note":"","id":"e13","advice":"扩展插座/智能插座类小件，按需补位；大功率电器不要长时间插在转接头上。"},{"cat":"home","kind":"插座","name":"公牛1转3","spec":"","channel":"PDD","date":"2026-01-17","price":27.4,"qty":1,"note":"","id":"e14","advice":"扩展插座/智能插座类小件，按需补位；大功率电器不要长时间插在转接头上。"},{"cat":"home","kind":"插座","name":"米家20W","spec":"","channel":"JD","date":"2025-06-01","price":44.89,"qty":1,"note":"","id":"e15","advice":"扩展插座/智能插座类小件，按需补位；大功率电器不要长时间插在转接头上。"},{"cat":"home","kind":"取暖器","name":"小熊","spec":"","channel":"JD","date":"2026-01-04","price":67.78,"qty":1,"note":"","id":"e16","advice":"¥67.78 小熊取暖器，冬季局部取暖用；用完断电收起，不占长期预算。"},{"cat":"home","kind":"洗碗机","name":"方太JPCD6F","spec":"","channel":"JD线下","date":"2024-11-09","price":5000.0,"qty":1,"note":"","id":"e17","advice":"¥5,000 的大件，正常用 8–10 年；定期清理滤网和喷淋臂，不在保修期内折腾。"},{"cat":"home","kind":"电视","name":"小米S Pro 75寸","spec":"","channel":"JD","date":"2024-10-16","price":6453.0,"qty":1,"note":"","id":"e18","advice":"2024 年 75 寸大件，设计寿命 7–10 年；无故障不换，日后换新先看接口与面板需求。"},{"cat":"home","kind":"床","name":"8609","spec":"","channel":"瑶海家具","date":"2024-09-21","price":4500.0,"qty":1,"note":"","id":"e19","advice":"2024 年搬家时集中入的家具，正常用 8–10 年；结构紧固无异响就继续用。"},{"cat":"home","kind":"沙发","name":"A-622","spec":"","channel":"瑶海家具","date":"2024-09-21","price":2700.0,"qty":1,"note":"","id":"e20","advice":"2024 年搬家时购入，正常使用 8–10 年；布面脏了清洗或用沙发巾遮盖即可。"},{"cat":"home","kind":"餐桌","name":"旋转餐桌","spec":"","channel":"瑶海家具","date":"2024-09-21","price":1700.0,"qty":1,"note":"","id":"e21","advice":"旋转餐桌，2024 年购入；机械结构每年上一次油、保持顺滑即可。"},{"cat":"home","kind":"床垫","name":"喜临门","spec":"","channel":"瑶海家具","date":"2024-09-21","price":3600.0,"qty":1,"note":"","id":"e22","advice":"主卧床垫 ¥3,600，2024 年购入；建议每 3 个月翻面、定期除螨，正常可再用 5 年以上。"},{"cat":"home","kind":"床垫","name":"SMAN森眠","spec":"","channel":"淘宝","date":"2026-01-07","price":615.72,"qty":1,"note":"","id":"e23","advice":"¥615.72 的补充床垫，2026 年购入；保持干燥通风，按需用于次卧/过渡。"},{"cat":"home","kind":"人体工学椅","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e24","advice":"未记录价格；如果每天久坐，腰托和扶手到位就继续用，出现异响或腰酸再考虑更换。"},{"cat":"home","kind":"路由器","name":"中兴晴天A300","spec":"","channel":"PDD","date":"2023-07-20","price":182.0,"qty":1,"note":"","id":"e25","advice":"2023 年购入，全家上网稳定就不换；换之前先确认带宽与覆盖是否真有瓶颈。"},{"cat":"home","kind":"扫地机器人","name":"云J5","spec":"","channel":"JD","date":"2024-10-17","price":2634.0,"qty":1,"note":"","id":"e26","advice":"云J5 是家里清洁主力，2024 年购入；滚刷、滤网、拖布按周期换，机器本身用到故障再换。"},{"cat":"home","kind":"吹风机","name":"小米直白","spec":"","channel":"淘宝","date":"2019-03-08","price":194.71,"qty":1,"note":"","id":"e27","advice":"2019 年购入，已用近 8 年，属于高龄小家电；2024 年已有徕芬做主力，这台建议留作备用或清理出二手。"},{"cat":"home","kind":"吹风机","name":"徕芬","spec":"","channel":"JD","date":"2024-03-29","price":577.5,"qty":1,"note":"","id":"e28","advice":"2024 年购入 ¥577.5，现役主力吹风机；用后清理进风口，机身正常就不升级。"},{"cat":"home","kind":"电风扇","name":"小米1X","spec":"","channel":"JD","date":"2025-05-30","price":180.0,"qty":1,"note":"","id":"e29","advice":"小米 1X 与空调/取暖器互补，天热前擦一次扇叶即可，不着急升级。"},{"cat":"home","kind":"吸尘器","name":"友望V400 pro","spec":"","channel":"JD","date":"2025-05-30","price":1172.0,"qty":1,"note":"","id":"e30","advice":"与扫地机分工使用（床褥、缝隙、角落）；滤芯粉尘多时及时清理，机身不坏不升级。"},{"cat":"home","kind":"净化器","name":"小米5s","spec":"","channel":"JD","date":"2025-05-29","price":962.0,"qty":1,"note":"","id":"e31","advice":"滤芯按提示更换即可，机身在寿命期内不换；换季雾霾天再开。"},{"cat":"home","kind":"灯","name":"地球_书房","spec":"","channel":"京商线下","date":"2024-09-21","price":210.0,"qty":1,"note":"","id":"e32","advice":"装修期灯具，技术寿命很长；坏了换灯泡或灯珠即可，不必整灯换新。"},{"cat":"home","kind":"灯","name":"爱心_主卧","spec":"","channel":"京商线下","date":"2024-09-21","price":210.0,"qty":1,"note":"","id":"e33","advice":"装修期灯具，技术寿命很长；坏了换灯泡或灯珠即可，不必整灯换新。"},{"cat":"home","kind":"灯","name":"次卧","spec":"","channel":"京商线下","date":"2024-09-21","price":210.0,"qty":1,"note":"","id":"e34","advice":"装修期灯具，技术寿命很长；坏了换灯泡或灯珠即可，不必整灯换新。"},{"cat":"home","kind":"灯","name":"客厅水晶灯","spec":"","channel":"京商线下","date":"2024-09-21","price":700.0,"qty":1,"note":"","id":"e35","advice":"装修期灯具，技术寿命很长；坏了换灯泡或灯珠即可，不必整灯换新。"},{"cat":"home","kind":"灯","name":"风扇灯","spec":"","channel":"京商线下","date":"2024-09-21","price":470.0,"qty":1,"note":"","id":"e36","advice":"装修期灯具，技术寿命很长；坏了换灯泡或灯珠即可，不必整灯换新。"},{"cat":"home","kind":"灯","name":"公牛露营灯","spec":"","channel":"PDD","date":"2026-01-14","price":66.0,"qty":1,"note":"","id":"e37","advice":"装修期灯具，技术寿命很长；坏了换灯泡或灯珠即可，不必整灯换新。"},{"cat":"home","kind":"夜灯","name":"米家3","spec":"","channel":"JD二手","date":"2025-11-28","price":24.9,"qty":1,"note":"","id":"e38","advice":"¥24.9 的米家夜灯，起夜照明小件，按需使用。"},{"cat":"home","kind":"保温杯","name":"京东京造","spec":"","channel":"JD","date":"2025-11-09","price":29.5,"qty":1,"note":"","id":"e39","advice":"¥29.5 京东京造保温杯，小件；保温下降再换。"},{"cat":"home","kind":"茶几","name":"移动置物架","spec":"","channel":"JD","date":"2025-10-31","price":43.54,"qty":1,"note":"","id":"e40","advice":"¥43.54 的移动置物架，小件按需用，坏了再补。"},{"cat":"home","kind":"前置过滤器","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e41","advice":"未记录价格；装在入户总管的耐用品，按说明书定期冲洗、换滤芯即可。"},{"cat":"digital","kind":"笔记本","name":"MacBook Air","spec":"M1 · 8GB · 256GB","channel":"JD","date":"2020-12-07","price":7999.0,"qty":1,"note":"","status":"keep","statusText":"备用机 · 保留","advice":"2020 年购入的 M1 Air，8GB + 256GB，电池健康约 84%、非每日使用；作为备用 / 轻办公机继续用，没有明确性能刚需就不换。","id":"e42"},{"cat":"digital","kind":"笔记本","name":"MacBook Air","spec":"M5 · 16GB · 512GB","channel":"JD","date":"2026-12-19","price":5200.0,"qty":1,"note":"","status":"keep","statusText":"新机 · 保留","advice":"2026/12/19 新购入，16GB + 512GB，正常使用即可。","id":"e43"},{"cat":"digital","kind":"主机","name":"零刻 GTR7 Pro","spec":"R7-7840H · 32GB · 1TB","channel":"JD","date":"2023-06-25","price":3650.0,"qty":1,"note":"","status":"watch","statusText":"按需升级","advice":"日常办公、写作与网页任务继续服役。若本地 AI、多任务或核显负载成为明确瓶颈，再评估新主机；换新前先排查旧显卡驱动、常驻进程和散热。","id":"e44"},{"cat":"digital","kind":"手机","name":"iPhone 18 Pro","spec":"A20 pro · 256GB","channel":"JD","date":"2026-11-29","price":8999.0,"qty":1,"note":"","status":"keep","statusText":"爱人使用 · 不动","advice":"这是给爱人购买的新机，不纳入你的个人换机计划，继续正常使用。","id":"e45"},{"cat":"digital","kind":"手机","name":"iPhone 16e","spec":"A18 · 8GB · 128GB","channel":"JD","date":"2025-03-15","price":3976.0,"qty":1,"note":"","status":"keep","statusText":"我的主力机 · 保留","advice":"A18 性能底子仍强，日常应用、办公和轻量 AI 继续够用。除非 128GB 存储或具体体验成为明显短板，否则不建议现在换机。","id":"e46"},{"cat":"digital","kind":"手机","name":"红米 Turbo 4 Pro","spec":"12GB · 256GB","channel":"淘宝","date":"2025-06-18","price":1574.0,"qty":1,"note":"","status":"keep","statusText":"备用保留","advice":"作为备用机继续使用，没有明确性能刚需就不换。","id":"e47"},{"cat":"digital","kind":"平板","name":"iPad Mini 7","spec":"A17 Pro · 8GB · 128GB","channel":"JD","date":"2025-04-26","price":3499.0,"qty":1,"note":"","status":"keep","statusText":"保留","advice":"小平板看文档、阅读和笔记体验稳定，没有大屏或绘画刚需就保留。","id":"e48"},{"cat":"digital","kind":"耳机","name":"AirPods Pro 2nd","spec":"","channel":"JD","date":"2024-03-06","price":1899.0,"qty":1,"note":"","status":"keep","statusText":"主力耳机 · 保留","advice":"作为主力耳机足够，暂时无需为换新而换新。","id":"e49"},{"cat":"digital","kind":"键盘","name":"狼蛛 F87","spec":"","channel":"JD","date":"2024-05-18","price":248.0,"qty":1,"note":"","status":"mute","statusText":"可按需精简","advice":"如果手感满意就继续用；若觉得手感老化、声音不合适，可精简，不必优先买新键盘。","id":"e50"},{"cat":"digital","kind":"键盘","name":"狼蛛 F99 Pro","spec":"","channel":"JD","date":"2025-04-23","price":280.0,"qty":1,"note":"","status":"keep","statusText":"保留","advice":"本身属于不错的量产键盘，手感满意就保留。","id":"e51"},{"cat":"digital","kind":"监控","name":"米家智能门铃 3","spec":"","channel":"JD","date":"2025-03-18","price":219.0,"qty":1,"note":"","status":"keep","statusText":"保留","advice":"功能稳定即可，家庭安防设备不必追逐新款。","id":"e52"},{"cat":"digital","kind":"监控","name":"米家云台 2","spec":"","channel":"闲鱼","date":"2025-05-01","price":104.0,"qty":1,"note":"","status":"keep","statusText":"保留","advice":"低成本稳定服役，保留。","id":"e53"},{"cat":"digital","kind":"监控","name":"米家云台 4 变焦版","spec":"","channel":"PDD","date":"2025-12-29","price":273.0,"qty":1,"note":"","status":"keep","statusText":"保留","advice":"变焦版本已有明确场景价值，继续使用。","id":"e54"},{"cat":"digital","kind":"插座","name":"米家智能插座","spec":"","channel":"PDD+JD","date":"2025-05-16","price":190.0,"qty":4,"note":"","status":"keep","statusText":"保留","advice":"原表备注 4 个，按 4 个整理展示。单价低且功能稳定，不优先更换。","id":"e55"},{"cat":"digital","kind":"手环","name":"小米手环 9 NFC","spec":"","channel":"JD","date":"2025-05-16","price":220.0,"qty":1,"note":"","status":"keep","statusText":"保留","advice":"除非续航或健康功能失效，否则换新体验增益很小。","id":"e56"},{"cat":"digital","kind":"鼠标","name":"罗技 G304","spec":"","channel":"JD","date":"2022-09-09","price":181.0,"qty":1,"note":"","status":"keep","statusText":"保留","advice":"使用超过四年，日均摊销很低。握持手感满意就继续服役。","id":"e57"},{"cat":"digital","kind":"显示器","name":"LG 27UP850","spec":"","channel":"闲鱼","date":"2022-04-20","price":1439.0,"qty":1,"note":"原表记为「杂牌」","status":"upgrade","statusText":"优先评估升级","advice":"原表写「杂牌」，此前已确认是 LG 27UP850，基础规格 4K 60Hz。升级前先定：保留 4K 并追 4K 高刷，还是转向更偏办公流畅的高刷路线；候选型号下单前复核真实参数。","id":"e58"},{"cat":"digital","kind":"移动硬盘","name":"西数移动硬盘","spec":"2TB","channel":"JD","date":"2021-05-03","price":549.0,"qty":1,"note":"","status":"keep","statusText":"保留 · 做好备份","advice":"已使用较久，可继续作为一般存储，但重要资料建议保持双备份，不把单块老硬盘当唯一副本。","id":"e59"},{"cat":"digital","kind":"音箱","name":"小米智能音箱 Pro","spec":"","channel":"JD","date":"2025-06-01","price":228.0,"qty":1,"note":"","status":"keep","statusText":"保留","advice":"功能正常就保留，不优先升级。","id":"e60"},{"cat":"digital","kind":"充电器","name":"Anker 充电器","spec":"","channel":"JD","date":"2021-09-19","price":108.0,"qty":1,"note":"","status":"keep","statusText":"保留","advice":"充电正常、接口与功率满足需求就继续用。","id":"e61"},{"cat":"digital","kind":"手机支架","name":"倍思手机支架","spec":"","channel":"淘宝","date":"2023-07-15","price":64.0,"qty":1,"note":"","status":"keep","statusText":"保留","advice":"低值耐用品，没有稳固性或角度问题就不换。","id":"e62"},{"cat":"digital","kind":"耳机","name":"AirPods 1st","spec":"","channel":"闲鱼","date":"2018-11-22","price":890.0,"qty":1,"note":"","status":"mute","statusText":"闲置 / 出掉","advice":"2018 年购入，已经使用约 8 年，续航与体验大概率明显老化。可清理或出掉，不必专门再买耳机替代，主力 AirPods Pro 2 已够用。","id":"e63"},{"cat":"wear","kind":"裤子","name":"优衣库","spec":"180/96B（XL） · 黑色","channel":"淘宝","date":"2023-07-02","price":129.0,"qty":1,"note":"腰围太大，可以买小一号","id":"e64","advice":"备注写「腰围太大，可以买小一号」——若穿着仍松垮，可改衣或淘汰；同款不必再按 XL 买。"},{"cat":"wear","kind":"裤子","name":"李宁","spec":"175/80A(L) · 黑色","channel":"淘宝","date":"2023-11-02","price":76.52,"qty":1,"note":"","id":"e65","advice":"日常通勤裤，单价不高；版型合适就继续穿，裤脚磨损再替换。"},{"cat":"wear","kind":"裤子","name":"网易严选","spec":"170/78A(M) · 黑色","channel":"淘宝","date":"2024-04-01","price":109.8,"qty":1,"note":"","id":"e66","advice":"日常通勤裤，单价不高；版型合适就继续穿，裤脚磨损再替换。"},{"cat":"wear","kind":"T恤","name":"李宁","spec":"175/92A(L) · 黑色","channel":"淘宝","date":"2023-08-04","price":86.7,"qty":1,"note":"","id":"e67","advice":"基础打底款，穿 1–2 年容易变形发黄；现有黑白 3 件轮换够用，起球变形再补。"},{"cat":"wear","kind":"T恤","name":"李宁","spec":"175/92A(L) · 黑色","channel":"淘宝","date":"2023-08-04","price":86.7,"qty":1,"note":"","id":"e68","advice":"基础打底款，穿 1–2 年容易变形发黄；现有黑白 3 件轮换够用，起球变形再补。"},{"cat":"wear","kind":"T恤","name":"优衣库","spec":"175/100A(L) · 黑色","channel":"淘宝","date":"2023-06-05","price":79.0,"qty":1,"note":"","id":"e69","advice":"基础打底款，穿 1–2 年容易变形发黄；现有黑白 3 件轮换够用，起球变形再补。"},{"cat":"wear","kind":"T恤","name":"优衣库","spec":"175/100A(L) · 白色","channel":"淘宝","date":"2023-06-05","price":79.0,"qty":1,"note":"","id":"e70","advice":"基础打底款，穿 1–2 年容易变形发黄；现有黑白 3 件轮换够用，起球变形再补。"},{"cat":"wear","kind":"浴巾","name":"名创优品","spec":"","channel":"JD","date":"2024-11-30","price":23.16,"qty":1,"note":"","id":"e71","advice":"名创优品浴巾 ¥23.16，2024 年购入；浴巾建议 1–2 年一换，发硬发黄就换新。"},{"cat":"wear","kind":"卫衣","name":"海澜之家","spec":"175/92A(L) · 白色","channel":"淘宝","date":"2023-02-16","price":158.0,"qty":1,"note":"","id":"e72","advice":"卫衣在册 8 件（优衣库 / 安踏 / NB / skechers），数量偏多；先穿现有，起球变形再淘汰。"},{"cat":"wear","kind":"卫衣","name":"NB","spec":"175/96A(L) · 白色","channel":"淘宝","date":"2023-03-11","price":175.0,"qty":1,"note":"","id":"e73","advice":"卫衣在册 8 件（优衣库 / 安踏 / NB / skechers），数量偏多；先穿现有，起球变形再淘汰。"},{"cat":"wear","kind":"卫衣","name":"skechers","spec":"L · 黑色","channel":"淘宝","date":"2023-12-05","price":151.05,"qty":1,"note":"","id":"e74","advice":"卫衣在册 8 件（优衣库 / 安踏 / NB / skechers），数量偏多；先穿现有，起球变形再淘汰。"},{"cat":"wear","kind":"卫衣","name":"安踏","spec":"175/96A(（L） · 灰色","channel":"淘宝","date":"2023-12-05","price":124.0,"qty":1,"note":"","id":"e75","advice":"卫衣在册 8 件（优衣库 / 安踏 / NB / skechers），数量偏多；先穿现有，起球变形再淘汰。"},{"cat":"wear","kind":"卫衣","name":"安踏","spec":"L · 白色","channel":"PDD","date":"2026-03-25","price":94.0,"qty":1,"note":"","id":"e76","advice":"卫衣在册 8 件（优衣库 / 安踏 / NB / skechers），数量偏多；先穿现有，起球变形再淘汰。"},{"cat":"wear","kind":"卫衣","name":"优衣库","spec":"175/100A(L) · 白色","channel":"淘宝","date":"2023-03-06","price":99.0,"qty":1,"note":"","id":"e77","advice":"卫衣在册 8 件（优衣库 / 安踏 / NB / skechers），数量偏多；先穿现有，起球变形再淘汰。"},{"cat":"wear","kind":"卫衣","name":"优衣库","spec":"175/100A(L) · 黑色","channel":"淘宝","date":"2024-04-06","price":89.0,"qty":1,"note":"","id":"e78","advice":"卫衣在册 8 件（优衣库 / 安踏 / NB / skechers），数量偏多；先穿现有，起球变形再淘汰。"},{"cat":"wear","kind":"卫衣","name":"优衣库","spec":"170/92A(M) · 黑色","channel":"淘宝","date":"2024-04-06","price":89.0,"qty":1,"note":"","id":"e79","advice":"卫衣在册 8 件（优衣库 / 安踏 / NB / skechers），数量偏多；先穿现有，起球变形再淘汰。"},{"cat":"wear","kind":"摇粒绒","name":"优衣库","spec":"175/100A(L) · 白色","channel":"淘宝","date":"2023-12-28","price":104.0,"qty":1,"note":"刷衣服专用软毛刷 刷毛；100%聚酯纤维","id":"e80","advice":"摇粒绒保暖内搭，按备注用软毛刷轻刷；不起球不破损就继续穿。"},{"cat":"wear","kind":"夹克","name":"champion","spec":"175/92A(L) · 黑色","channel":"抖音","date":"2023-03-01","price":289.0,"qty":1,"note":"","id":"e81","advice":"champion 夹克 ¥289，2023 年购入；外套更新慢，保养得当可穿 4–5 年。"},{"cat":"wear","kind":"中性梭织外套","name":"NB","spec":"175/96A(L) · 黑色","channel":"淘宝","date":"2022-12-01","price":375.07,"qty":1,"note":"","id":"e82","advice":"2022 年 NB 外套 ¥375；正常使用，拉链/面料没坏就继续穿。"},{"cat":"wear","kind":"户外服","name":"网易严选","spec":"175/96A(L) · 暗黑色","channel":"淘宝","date":"2024-03-14","price":258.75,"qty":1,"note":"","id":"e83","advice":"网易严选户外服 ¥258.75，2024 年购入；防风防泼水性能下降再考虑更新。"},{"cat":"wear","kind":"防风外套","name":"迪卡侬","spec":"180/100A(L) · 黑灰色","channel":"淘宝","date":"2023-11-26","price":299.9,"qty":1,"note":"","id":"e84","advice":"迪卡侬防风外套 ¥299.9，2023 年购入；春秋防风够用，拉链坏了先修。"},{"cat":"wear","kind":"棉服","name":"jack&jones","spec":"175/96A(M) · 黑色","channel":"抖音","date":"2022-12-15","price":597.54,"qty":1,"note":"","id":"e85","advice":"2022 年 jack&jones 棉服 ¥597.54；保暖正常就继续穿，跑棉严重再换。"},{"cat":"wear","kind":"羽绒服","name":"champion","spec":"175/92A(L) · 黑色","channel":"淘宝","date":"2023-12-20","price":854.44,"qty":1,"note":"","id":"e86","advice":"champion 羽绒服 ¥854，2023 年购入；蓬松度好、不钻绒可穿很多年，换季收纳前洗净晾干。"},{"cat":"wear","kind":"衣架","name":"植绒","spec":"乳白色","channel":"PDD","date":"2023-07-03","price":19.9,"qty":20,"note":"不用担心衣服变形","id":"e87","advice":"植绒衣架防滑防变形，¥19.9 小件；缺了再补，不用多囤。"},{"cat":"wear","kind":"保暖内衣","name":"网易严选咖啡碳 + 3℃","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e88","advice":"未记录价格和年份；贴身衣物 1–2 年一换，起球松弛就淘汰。"},{"cat":"wear","kind":"内裤","name":"焦内311A","spec":"XL · 三色","channel":"淘宝","date":"2024-01-13","price":90.0,"qty":3,"note":"","id":"e89","advice":"贴身消耗品，建议 6–12 个月成批换新；焦内 311 系列复购稳定，按需补货即可。"},{"cat":"wear","kind":"内裤","name":"焦内300S 7A","spec":"XL · 三色","channel":"PDD","date":"2025-03-20","price":69.0,"qty":3,"note":"偏硬，不再复购","id":"e90","advice":"备注「偏硬，不再复购」；穿满 6–12 个月成批换新，继续回购焦内 311 系列即可。"},{"cat":"wear","kind":"内裤","name":"焦内311Cool Air 7A","spec":"XL · 三色","channel":"PDD","date":"2025-07-17","price":80.1,"qty":3,"note":"","id":"e91","advice":"贴身消耗品，建议 6–12 个月成批换新；焦内 311 系列复购稳定，按需补货即可。"},{"cat":"wear","kind":"内裤","name":"焦内311Cool Air 7A","spec":"XL · 三色","channel":"PDD","date":"2025-07-24","price":67.2,"qty":3,"note":"","id":"e92","advice":"贴身消耗品，建议 6–12 个月成批换新；焦内 311 系列复购稳定，按需补货即可。"},{"cat":"wear","kind":"袜子","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e93","advice":"消耗品，破洞、松垮就扔；按季成批补货，不用囤太多。"},{"cat":"wear","kind":"袜子","name":"绵竹屋","spec":"39-44 · 白色","channel":"PDD","date":"2023-09-10","price":35.91,"qty":5,"note":"","id":"e94","advice":"消耗品，破洞、松垮就扔；按季成批补货，不用囤太多。"},{"cat":"wear","kind":"书包","name":"Skechers","spec":"15~20L · 黑色","channel":"淘宝","date":"2021-03-10","price":109.0,"qty":1,"note":"","id":"e95","advice":"Skechers 书包 2021 年购入，¥109；还在用就继续，闲置可清理出二手。"},{"cat":"wear","kind":"行李箱","name":"","spec":"20寸 · 银色","channel":"淘宝","date":"2018-05-22","price":129.0,"qty":1,"note":"","id":"e96","advice":"2018 年购入的 20 寸银色行李箱，已用 8 年；轮子、拉杆正常就继续用，坏了再换。"},{"cat":"wear","kind":"睡衣","name":"蕉内绒绒501P","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e97","advice":"未记录价格；贴身家居服 1–2 年一换，松垮起球就换新。"},{"cat":"wear","kind":"拖鞋","name":"网易严选","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e98","advice":"未记录价格；拖鞋易打滑变形，建议 1 年左右换一双。"},{"cat":"wear","kind":"枕头","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e99","advice":"未记录价格；枕头塌陷、睡醒颈肩不适就提前换，一般 1–2 年一换。"},{"cat":"wear","kind":"床单","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e100","advice":"未记录价格；床单 2–3 年轮换，起球破损就淘汰。"},{"cat":"wear","kind":"运动鞋","name":"Nike","spec":"Dunk Low GS · 扎染色","channel":"微商","date":"2023-08-10","price":310.0,"qty":1,"note":"","id":"e101","advice":"Nike 购于 2022–2023 年，已穿 3 年左右；看鞋底磨损和缓震是否塌陷，老化就优先淘汰。"},{"cat":"wear","kind":"运动鞋","name":"Nike","spec":"Dunk · 蓝白色","channel":"微商","date":"2023-12-20","price":270.0,"qty":1,"note":"","id":"e102","advice":"Nike 购于 2022–2023 年，已穿 3 年左右；看鞋底磨损和缓震是否塌陷，老化就优先淘汰。"},{"cat":"wear","kind":"运动鞋","name":"Nike","spec":"2k · 白色","channel":"微商","date":"2022-02-03","price":450.0,"qty":1,"note":"","id":"e103","advice":"Nike 购于 2022–2023 年，已穿 3 年左右；看鞋底磨损和缓震是否塌陷，老化就优先淘汰。"},{"cat":"wear","kind":"运动鞋","name":"安踏","spec":"41 · 白色","channel":"宝业广场","date":"2025-02-04","price":239.0,"qty":1,"note":"","id":"e104","advice":"安踏 2025 年的新款为主力鞋，两双白色轮换穿能延长寿命，鞋面脏了及时清洁。"},{"cat":"wear","kind":"运动鞋","name":"安踏","spec":"41 · 白色","channel":"淘宝","date":"2025-03-31","price":174.0,"qty":1,"note":"","id":"e105","advice":"安踏 2025 年的新款为主力鞋，两双白色轮换穿能延长寿命，鞋面脏了及时清洁。"},{"cat":"wear","kind":"运动鞋","name":"李宁 赤兔 6 Pro","spec":"蓝白色","channel":"淘宝","date":"2023-08-04","price":340.6,"qty":1,"note":"","id":"e106","advice":"李宁赤兔 6 Pro，2023 年购入；若用于跑步，注意里程与鞋底磨损，缓震衰减就换。"},{"cat":"care","kind":"洗面奶","name":"freeplus","spec":"日本 · 100g","channel":"JD","date":"2026-01-30","price":102.16,"qty":2,"note":"","id":"e107","advice":"freeplus 100g ¥102.16，2026 年补货；洁面属刚需消耗品，用完再买，不囤。"},{"cat":"care","kind":"毛巾","name":"","spec":"","channel":"JD","date":"","price":0.0,"qty":1,"note":"","id":"e108","advice":"日常消耗品，未记录价格；建议 3 个月左右换一条，按需补货。"},{"cat":"care","kind":"香水","name":"无人区玫瑰","spec":"","channel":"闲鱼","date":"2023-08-19","price":95.0,"qty":2,"note":"","id":"e109","advice":"闲鱼 ¥95 入的无人区玫瑰，香水耐放，按场合少量用即可。"},{"cat":"care","kind":"身体乳","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"每天涂身体乳，又香又白,用刮板配合身体乳或者精油刮腿，可以瘦腿 ，容易长痘的肤质一定要少吃奶制品和甜食、勤换枕套被套床","id":"e110","advice":"备注提到坚持涂身体乳；按需补货，冬季皮肤干时加量。"},{"cat":"care","kind":"枕头","name":"睡眠博士(AiSleep)","spec":"泰国","channel":"JD","date":"2023-08-25","price":120.4,"qty":1,"note":"","id":"e111","advice":"睡眠博士枕头（泰国），2023 年购入；塌陷或睡醒颈酸就换，一般 2–3 年一换。"},{"cat":"care","kind":"床单","name":"京东京造","spec":"","channel":"JD","date":"2022-02-12","price":181.48,"qty":1,"note":"","id":"e112","advice":"床单购于 2022–2023 年，已用 3–4 年；建议 3–5 年轮换一套。"},{"cat":"care","kind":"床单","name":"良品无印","spec":"","channel":"PDD","date":"2023-09-29","price":109.1,"qty":1,"note":"","id":"e113","advice":"床单购于 2022–2023 年，已用 3–4 年；建议 3–5 年轮换一套。"},{"cat":"care","kind":"牙刷","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e114","advice":"未记录价格；牙刷 3 个月一换，可留意活动价成批补。"},{"cat":"care","kind":"电动牙刷","name":"莱芬","spec":"","channel":"淘宝","date":"2024-08-27","price":275.0,"qty":1,"note":"","id":"e115","advice":"莱芬电动牙刷 ¥275，2024 年购入；刷头 3 个月一换，机身正常可用 3–5 年。"},{"cat":"care","kind":"冲牙器","name":"米家F300","spec":"","channel":"JD","date":"2025-05-24","price":143.0,"qty":1,"note":"","id":"e116","advice":"米家 F300 ¥143，2025 年购入；喷嘴 3 个月一换，每天用一次效果好。"},{"cat":"care","kind":"牙膏","name":"狮王酵素\n（含氟款）","spec":"","channel":"PDD","date":"2026-02-25","price":18.21,"qty":1,"note":"氟化物可以附着在牙齿表面外层、令牙齿更坚固，\n同时也有助于保护牙根，降低牙根敏感度；\n系统性地摄入氟化物可以同样可以令牙齿更坚固。","id":"e117","advice":"狮王酵素含氟款 ¥18.21，2026 年补货；含氟防蛀，囤 2–3 支即可。"},{"cat":"care","kind":"剃须刀","name":"Huawei HiLink","spec":"","channel":"JD","date":"2022-02-12","price":268.0,"qty":1,"note":"","id":"e118","advice":"2022 年购入 ¥268，已用 4 年；2026 年又添米家 S500 作主力，旧机可留作备用或清理。"},{"cat":"care","kind":"剃须刀","name":"米家S500","spec":"","channel":"PDD","date":"2026-05-20","price":95.0,"qty":1,"note":"","id":"e119","advice":"米家 S500 ¥95，2026 年新购现役主力；刀头按半年到一年更换。"},{"cat":"care","kind":"镜子","name":"子母严选","spec":"","channel":"闲鱼","date":"2021-10-18","price":50.0,"qty":1,"note":"","id":"e120","advice":"2021 年闲鱼 ¥50 子母镜，小件，按需使用。"},{"cat":"care","kind":"湿纸巾","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"代替抹布，它可以解决一切的污迹，用完即丢","id":"e121","advice":"按备注可替代抹布做日常清洁；用得快，记一下单价方便比较。"},{"cat":"care","kind":"卫生纸","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e122","advice":"家庭常耗品，未记录价格；按提囤 1–2 个月用量即可。"},{"cat":"care","kind":"垃圾袋","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e123","advice":"常耗品，未记录价格；按桶尺寸成卷买更划算。"},{"cat":"care","kind":"垃圾桶","name":"京东京造","spec":"17L","channel":"JD","date":"2026-01-23","price":53.69,"qty":2,"note":"厨房和客厅）摆放大的垃圾桶，而在客厅、床头柜、书桌边则摆放小的垃圾袋","id":"e124","advice":"京东京造 17L ¥53.69，按备注客厅/厨房放大的、床头小袋搭配；小件不折腾。"},{"cat":"care","kind":"沐浴露","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e125","advice":"消耗品，未记录价格；快用完再补，不囤大瓶占地方。"},{"cat":"kitchen","kind":"食用油","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e126","advice":"做饭刚需，未记录价格；菜籽油炒菜、橄榄油凉拌，按消耗速度补货即可。"},{"cat":"kitchen","kind":"米","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e127","advice":"主食刚需，未记录价格；按家庭每月消耗定量买，注意生产日期。"},{"cat":"kitchen","kind":"盐","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e128","advice":"基础调料，未记录价格；一包能用很久，缺了再补。"},{"cat":"kitchen","kind":"酱油(老抽)","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e129","advice":"基础调料，未记录价格；按瓶囤，用完再补。"},{"cat":"kitchen","kind":"醋","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e130","advice":"基础调料，未记录价格；用完再补。"},{"cat":"kitchen","kind":"耗油","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e131","advice":"基础调料，未记录价格；开盖后冷藏，用完再买。"},{"cat":"kitchen","kind":"干辣椒","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e132","advice":"香料类，未记录价格；密封保存防潮，用完再补。"},{"cat":"kitchen","kind":"香料","name":"","spec":"","channel":"","date":"","price":0.0,"qty":1,"note":"","id":"e133","advice":"香料类，未记录价格；少量常备即可，避免受潮失效。"},{"cat":"kitchen","kind":"纯净水","name":"娃哈哈","spec":"容积 20","channel":"小程序","date":"2025-08-29","price":260.0,"qty":3,"note":"","id":"e134","advice":"2025 年买 20 箱/件共 ¥260，与矿泉水错开囤，喝完再买。"},{"cat":"kitchen","kind":"矿泉水","name":"娃哈哈","spec":"容积 29","channel":"小程序","date":"2026-02-23","price":440.0,"qty":3,"note":"","id":"e135","advice":"2026 年买 29 箱/件共 ¥440，按喝水速度补货，别一次囤太多占地方。"},{"cat":"baby","kind":"奶瓶","name":"贝亲","spec":"日本 · 240ml","channel":"jd","date":"2026-02-15","price":120.84,"qty":1,"note":"","id":"e136","advice":"贝亲奶瓶共 4 个（160ml×1、240ml×3）；奶瓶建议 6 个月左右换一批，不必再囤。"},{"cat":"baby","kind":"奶瓶","name":"贝亲","spec":"日本 · 160ml","channel":"淘宝","date":"2026-01-08","price":79.95,"qty":1,"note":"","id":"e137","advice":"贝亲奶瓶共 4 个（160ml×1、240ml×3）；奶瓶建议 6 个月左右换一批，不必再囤。"},{"cat":"baby","kind":"奶瓶","name":"贝亲","spec":"日本 · 240ml","channel":"PDD","date":"2026-03-04","price":76.14,"qty":1,"note":"","id":"e138","advice":"贝亲奶瓶共 4 个（160ml×1、240ml×3）；奶瓶建议 6 个月左右换一批，不必再囤。"},{"cat":"baby","kind":"奶瓶","name":"贝亲","spec":"日本 · 240ml","channel":"PDD","date":"2026-03-04","price":76.14,"qty":1,"note":"","id":"e139","advice":"贝亲奶瓶共 4 个（160ml×1、240ml×3）；奶瓶建议 6 个月左右换一批，不必再囤。"},{"cat":"baby","kind":"奶嘴","name":"贝亲","spec":"日本 · S","channel":"PDD","date":"2026-03-04","price":76.14,"qty":1,"note":"","id":"e140","advice":"奶嘴 1–3 个月换一次；这是 S 号（0–3 个月），宝宝已经 1 岁，应确认已换到大流量/吸管杯。"},{"cat":"baby","kind":"洗澡盆","name":"IUU","spec":"","channel":"淘宝","date":"2026-01-01","price":66.96,"qty":1,"note":"","id":"e141","advice":"IUU 洗澡盆 ¥66.96；宝宝会坐以后可转坐浴，盆继续用不换。"},{"cat":"baby","kind":"护臀膏","name":"拜耳","spec":"","channel":"淘宝","date":"2026-01-01","price":102.97,"qty":1,"note":"","id":"e142","advice":"拜耳护臀膏已备，属消耗品；换尿布时薄涂预防红屁屁，用完再补。"},{"cat":"baby","kind":"遛娃车","name":"","spec":"","channel":"孩子王","date":"2026-03-27","price":1700.0,"qty":1,"note":"","id":"e143","advice":"¥1,700 遛娃车，占娃用品 72%，可用到 3 岁左右；目前没有第二辆需求，平时检查刹车和折叠卡扣即可。"},{"cat":"baby","kind":"洗手液","name":"海氏海诺","spec":"500ml","channel":"JD","date":"2026-01-20","price":7.27,"qty":1,"note":"","id":"e144","advice":"海氏海诺洗手液 500ml ¥7.27，消耗品，按需补。"},{"cat":"baby","kind":"体温计","name":"可孚耳温枪","spec":"","channel":"PDD","date":"2025-12-26","price":49.2,"qty":1,"note":"","id":"e145","advice":"可孚耳温枪 ¥49.2，长期使用；耳套定期换，测温对准耳道。"},{"cat":"life","kind":"物业费","name":"","spec":"","channel":"","date":"","price":4516.68,"qty":19,"note":"2025-06 至 2026-12，每月 237.72 × 19 期","id":"e146","advice":"2025-06 至 2026-12 每月 ¥237.72 × 19 期共 ¥4,516.68，一次性记账；2027 年续缴时再记一笔。"},{"cat":"life","kind":"手机费 · 电信","name":"","spec":"","channel":"","date":"","price":71.4,"qty":13,"note":"2025-06 至 2026-06，共 13 期","id":"e147","advice":"同期 13 期共 ¥71.4，月均约 ¥5.5；保持最低资费当副卡/保号即可。"},{"cat":"life","kind":"手机费 · 移动","name":"","spec":"","channel":"","date":"","price":424.87,"qty":13,"note":"2025-06 至 2026-06，共 13 期","id":"e148","advice":"2025-06 至 2026-06 共 13 期 ¥424.87，月均约 ¥33；准备注销前先确认合约期、宽带与账号绑定。"},{"cat":"life","kind":"科学上网","name":"","spec":"","channel":"","date":"","price":637.0,"qty":2,"note":"2026-10（346）、2026-11（291）","id":"e149","advice":"2026-10、11 两月合计 ¥637，属弹性订阅；按月确认是否高频使用，不用时可暂停。"},{"cat":"life","kind":"AI 费用","name":"","spec":"","channel":"","date":"","price":482.6,"qty":4,"note":"2026-07 至 2026-11，共 4 笔","id":"e150","advice":"2026-07 至 2026-11 共 4 笔 ¥482.6；按工具分账，避免重复订阅。"},{"cat":"car","kind":"购车","name":"星越L","spec":"","channel":"","date":"2025-08-29","price":139467.91,"qty":1,"note":"指导价 156,700，优惠 26,000；首付 74,500 + 4,197.91 + 500、购置税 10,575、上牌 130、保险 4,565、贷款 45,000、区补 -5,000","id":"e151","advice":"2025-08-29 购入星越 L，车价 ¥139,467.91（首付 74,500 + 贷款），加首年保险落地约 ¥14.4 万；属于一次性大额资产，按既有车贷节奏正常还款即可。"},{"cat":"car","kind":"加油","name":"","spec":"","channel":"","date":"2026-10-31","price":2067.3,"qty":7,"note":"2025-08-29 至 2026-10-31 共 7 次，最近一次 2026-10-31 ¥260","id":"e152","advice":"2025-08 至 2026-10 共 7 次、合计 ¥2,067.3（最近 2026-10-31 加 95# ¥260）；继续按次记账，能算出真实油耗与每公里成本。"},{"cat":"car","kind":"租车位","name":"","spec":"","channel":"","date":"2026-10-13","price":4240.0,"qty":4,"note":"2025-10-05 起 4 期：960 × 3 + 1,360","id":"e153","advice":"2025-10-05 起 4 期共 ¥4,240（960×3 + 1,360），按年付费；到期前确认价格再续。"},{"cat":"car","kind":"保险","name":"","spec":"","channel":"","date":"2025-08-29","price":4500.0,"qty":1,"note":"2025 年度","id":"e154","advice":"2025 年度首年保险 ¥4,500；2026 年已降到 ¥3,070（约 -32%），续保时继续比价、别默认续原方案。"},{"cat":"car","kind":"保险","name":"","spec":"","channel":"","date":"2026-08-29","price":3070.0,"qty":1,"note":"2026 年度","id":"e155","advice":"2026 年度保险 ¥3,070，比首年 ¥4,500 降约 32%；保持险种对比，续保前多问两家。"}];
+
+      const icon = (name, cls = 'icon') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+      const $ = id => document.getElementById(id);
+      const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
+      const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      const money = n => {
+        const v = Math.round((Number(n) || 0) * 100) / 100;
+        return Number.isInteger(v) ? v.toLocaleString('zh-CN') : v.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      };
+      const dlFmt = n => '¥' + money(n);
+      const qtyText = q => Number.isInteger(Number(q)) ? String(Number(q)) : String(Number(q).toFixed(2));
+
+      /* 日期与摊销 */
+      function parseYmd(str) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || '');
+        if (!m) return null;
+        const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        return isNaN(d.getTime()) ? null : d;
+      }
+      const NOW = new Date();
+      const TODAY = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+      function daysSince(dateStr) {
+        const d = parseYmd(dateStr);
+        if (!d) return null;
+        return Math.max(0, Math.round((TODAY - d) / 86400000));
+      }
+      function dailyCost(item) {
+        const days = daysSince(item.date);
+        if (days === null || days <= 0 || !(item.price > 0)) return null;
+        return item.price / days;
+      }
+
+      /* 没有手写建议时，按品类/年限/价格自动给一句 */
+      function autoAdvice(d) {
+        const days = daysSince(d.date);
+        const parts = [];
+        if (days === null) parts.push('未记录购入时间，补上日期后能看出用了多久与日均成本。');
+        else {
+          const y = days / 365;
+          if (y >= 8) parts.push(`已使用约 ${y.toFixed(0)} 年，属于高龄物品；功能正常可继续用，故障或体验明显下降时再换。`);
+          else if (y >= 3) parts.push(`已使用约 ${y.toFixed(1)} 年，处于正常使用周期；没有明显问题建议继续用。`);
+          else parts.push(`购入约 ${y.toFixed(1)} 年，状态还新，按需正常使用即可。`);
+        }
+        if (!(d.price > 0)) parts.push('尚未记录价格，补上后年度和分类统计会更完整。');
+        return parts.join('');
+      }
+      const adviceOf = d => d.advice || autoAdvice(d);
+
+      /* 状态 */
+      let storageOk = true;
+      function sanitizeItem(raw) {
+        if (!raw || typeof raw.kind !== 'string' || !raw.kind.trim()) return null;
+        const it = {
+          id: typeof raw.id === 'string' && raw.id ? raw.id : uid(),
+          cat: (() => { const c = CAT_ALIAS[raw.cat] || raw.cat; return CAT_MAP[c] ? c : 'home'; })(),
+          kind: raw.kind.trim().slice(0, 40),
+          name: String(raw.name || '').trim().slice(0, 60),
+          spec: String(raw.spec || '').trim().slice(0, 80),
+          channel: String(raw.channel || '').trim().slice(0, 30),
+          date: /^\d{4}-\d{2}-\d{2}$/.test(raw.date || '') && parseYmd(raw.date) ? raw.date : '',
+          price: Math.min(99999999, Math.max(0, Math.round((Number(raw.price) || 0) * 100) / 100)),
+          qty: Math.min(9999, Math.max(0.5, Number(raw.qty) || 1)),
+          note: String(raw.note || '').slice(0, 200),
+          createdAt: Number(raw.createdAt) || Date.now()
+        };
+        if (raw.status) {
+          it.status = ['keep', 'upgrade', 'watch', 'mute'].includes(raw.status) ? raw.status : 'keep';
+          it.statusText = String(raw.statusText || '').slice(0, 20);
+        }
+        const adv = String(raw.advice || '').trim().slice(0, 400);
+        if (adv) it.advice = adv;
+        return it;
+      }
+      function defaultState() {
+        return { version: 2, items: SEED_ITEMS.map((r, idx) => sanitizeItem({ ...r, createdAt: 1766000000000 + idx })).filter(Boolean), updatedAt: Date.now() };
+      }
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const data = JSON.parse(raw);
+          if (!data || !Array.isArray(data.items)) return defaultState();
+          return { version: 2, items: data.items.map(sanitizeItem).filter(Boolean), updatedAt: Number(data.updatedAt) || Date.now() };
+        } catch (e) {
+          storageOk = false;
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      const view = { category: 'all', chip: '*', query: '', sort: 'original' };
+      let ledgerFiltered = [];
+      let ledgerTasks = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem(LEDGER_TASK_KEY) || '[]');
+        if (Array.isArray(saved)) ledgerTasks = saved;
+      } catch (e) { ledgerTasks = []; }
+      let lastFocus = null;
+
+      const LEDGER_TASKS = [
+        ['核对显示器预算与使用路线', '明确偏好 4K 高刷，还是更偏办公的高刷方案。'],
+        ['比价并核实 2 款候选型号', '以官方商品页核对原生刷新率、面板、Type-C 功率与售后。'],
+        ['确认主机输出规格', '检查零刻当前接口与线材能否跑满目标分辨率和刷新率。'],
+        ['给旧显示器安排去处', '决定继续双屏、给家人用，还是出二手回血。'],
+        ['清理 AirPods 1st', '闲置收纳或出掉，不再为它安排新耳机预算。']
+      ];
+
+      function persist() {
+        state.updatedAt = Date.now();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          storageOk = true;
+        } catch (e) { storageOk = false; }
+        const label = storageOk ? '已自动保存' : '仅本次有效';
+        $('saveLabel').textContent = label;
+        $('mobileSaveLabel').textContent = label;
+      }
+
+      function toast(message, actionText, actionFn) {
+        const el = document.createElement('div');
+        el.className = 'toast';
+        const span = document.createElement('span');
+        span.textContent = message;
+        el.appendChild(span);
+        if (actionText && actionFn) {
+          const btn = document.createElement('button');
+          btn.textContent = actionText;
+          btn.onclick = () => { actionFn(); el.remove(); };
+          el.appendChild(btn);
+        }
+        $('toastBox').appendChild(el);
+        setTimeout(() => el.remove(), 4500);
+      }
+
+      /* 弹窗通用 */
+      function openModal({ title, body, buttons = [], small = false, onMount = null }) {
+        lastFocus = document.activeElement;
+        $('modalTitle').textContent = title;
+        $('modalBody').innerHTML = body;
+        $('modalBox').classList.toggle('modal-sm', small);
+        const foot = $('modalFoot');
+        foot.innerHTML = '';
+        buttons.forEach(b => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn ' + (b.cls || '');
+          btn.textContent = b.text;
+          btn.onclick = () => b.onClick && b.onClick();
+          foot.appendChild(btn);
+        });
+        foot.style.display = buttons.length ? 'flex' : 'none';
+        $('modalBackdrop').classList.add('open');
+        document.body.style.overflow = 'hidden';
+        if (onMount) onMount();
+        const focusEl = $('modalBody').querySelector('[autofocus]');
+        if (focusEl) setTimeout(() => focusEl.focus(), 30);
+      }
+      function closeModal() {
+        $('modalBackdrop').classList.remove('open');
+        document.body.style.overflow = '';
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      }
+      function confirmBox(title, message, confirmText, danger, onConfirm) {
+        openModal({
+          title, small: true,
+          body: `<p style="margin-bottom:0">${esc(message)}</p>`,
+          buttons: [
+            { text: '取消', onClick: closeModal },
+            { text: confirmText || '确定', cls: danger ? 'btn-danger' : 'btn-primary', onClick: () => { closeModal(); onConfirm(); } }
+          ]
+        });
+      }
+
+      /* 添加 / 编辑产品 */
+      function openItemForm(editId = null, presetCategory = null) {
+        const item = editId ? state.items.find(i => i.id === editId) : null;
+        const curCat = presetCategory || (view.category !== 'all' ? view.category : 'home');
+        const data = item || { kind: '', name: '', spec: '', channel: '', date: '', price: '', qty: 1, note: '', advice: '' };
+        const catOptions = CATEGORIES.map(c => `<option value="${c.id}"${(item ? item.cat : curCat) === c.id ? ' selected' : ''}>${c.name}</option>`).join('');
+        openModal({
+          title: item ? '编辑产品' : '添加产品',
+          body: `
+            <form id="itemForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label class="field-label" for="fCat">所属分类</label>
+                  <select class="select" id="fCat">${catOptions}</select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="fKind">品类 / 名称 <span>*</span></label>
+                  <input class="input" id="fKind" maxlength="40" required autofocus placeholder="如：手机、冰箱、裤子" value="${esc(data.kind)}">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="fName">品牌 / 型号</label>
+                  <input class="input" id="fName" maxlength="60" placeholder="如：iPhone 16e、美的M60 457" value="${esc(data.name)}">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="fSpec">规格 / 配置</label>
+                  <input class="input" id="fSpec" maxlength="80" placeholder="如：M1 · 8GB · 256GB / 180/96B · 黑色" value="${esc(data.spec)}">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="fChannel">购买渠道</label>
+                  <input class="input" id="fChannel" maxlength="30" list="channelList" placeholder="JD、淘宝、PDD、闲鱼…" value="${esc(data.channel)}">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="fDate">购买日期</label>
+                  <input class="input" id="fDate" type="date" value="${esc(data.date)}">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="fPrice">价格（元）</label>
+                  <input class="input" id="fPrice" type="number" min="0" max="99999999" step="0.01" placeholder="选填，如 3999" value="${data.price === '' || data.price === 0 ? '' : esc(data.price)}">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="fQty">数量</label>
+                  <input class="input" id="fQty" type="number" min="0.5" max="9999" step="0.5" value="${esc(data.qty)}">
+                </div>
+              </div>
+              <div class="field" style="margin-top:13px">
+                <label class="field-label" for="fNote">备注（选填）</label>
+                <textarea class="textarea" id="fNote" maxlength="200" placeholder="渠道活动、用途、洗涤方式、升级原因…">${esc(data.note)}</textarea>
+              </div>
+              <div class="field" style="margin-top:13px">
+                <label class="field-label" for="fAdvice">处理建议（选填）</label>
+                <textarea class="textarea" id="fAdvice" maxlength="400" placeholder="留空则按购买时间与价格自动生成一句建议">${esc(data.advice || '')}</textarea>
+              </div>
+              <datalist id="channelList">
+                <option value="JD"></option><option value="淘宝"></option><option value="PDD"></option><option value="闲鱼"></option><option value="抖音"></option><option value="线下"></option>
+              </datalist>
+            </form>`,
+          buttons: [
+            { text: '取消', onClick: closeModal },
+            { text: item ? '保存修改' : '加入清单', cls: 'btn-primary', onClick: () => $('itemForm').requestSubmit() }
+          ],
+          onMount: () => {
+            $('itemForm').onsubmit = e => {
+              e.preventDefault();
+              const kind = $('fKind').value.trim();
+              if (!kind) { $('fKind').focus(); return; }
+              const next = sanitizeItem({
+                ...(item || {}),
+                id: item ? item.id : uid(),
+                cat: $('fCat').value,
+                kind,
+                name: $('fName').value,
+                spec: $('fSpec').value,
+                channel: $('fChannel').value,
+                date: $('fDate').value,
+                price: $('fPrice').value,
+                qty: $('fQty').value,
+                note: $('fNote').value,
+                advice: $('fAdvice').value,
+                createdAt: item ? item.createdAt : Date.now()
+              });
+              if (!next) return;
+              if (item) state.items = state.items.map(i => i.id === item.id ? next : i);
+              else state.items.unshift(next);
+              persist(); closeModal(); render();
+              toast(item ? '已保存修改' : `「${kind}」已加入清单`);
+            };
+          }
+        });
+      }
+
+      function deleteItem(id) {
+        const item = state.items.find(i => i.id === id);
+        if (!item) return;
+        confirmBox('删除产品', `确定删除「${item.name || item.kind}」吗？删除后可通过提示条撤销。`, '确认删除', true, () => {
+          const snapshot = { ...item };
+          const idx = state.items.indexOf(item);
+          state.items.splice(idx, 1);
+          persist(); render();
+          toast(`已删除「${snapshot.name || snapshot.kind}」`, '撤销', () => {
+            state.items.splice(Math.min(idx, state.items.length), 0, snapshot);
+            persist(); render();
+          });
+        });
+      }
+
+      function openDataSettings() {
+        openModal({
+          title: '数据与备份',
+          body: `
+            <div class="field" style="margin-bottom:10px">
+              <p style="font-size:12px;margin:0 0 12px">清单默认保存在当前浏览器。电脑和手机之间迁移时，先导出 JSON 文件，再到另一台设备导入。当前共 <strong style="color:var(--ink)">${state.items.length}</strong> 条记录。</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn btn-sm" id="mExportBtn">${icon('download')}导出备份</button>
+                <button type="button" class="btn btn-sm" id="mImportBtn">${icon('upload')}导入备份</button>
+              </div>
+            </div>`,
+          buttons: [{ text: '关闭', cls: 'btn-primary', onClick: closeModal }],
+          onMount: () => {
+            $('mExportBtn').onclick = exportData;
+            $('mImportBtn').onclick = () => $('fileInput').click();
+          }
+        });
+      }
+
+      /* 导入导出 */
+      function download(filename, content, type) {
+        const blob = new Blob([content], { type });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      }
+      function exportData() {
+        const stamp = new Date().toISOString().slice(0, 10);
+        download(`chenggui个人清单备份-${stamp}.json`, JSON.stringify(state, null, 2), 'application/json;charset=utf-8');
+        toast('备份文件已导出');
+      }
+      function exportLedgerCsv() {
+        const rows = [['分类', '品类', '名称/品牌', '规格', '购买渠道', '购买时间', '价格', '数量', '使用天数', '每天金额', '备注', '建议']];
+        ledgerFiltered.forEach(d => rows.push([
+          CAT_MAP[d.cat].name, d.kind, d.name, d.spec, d.channel, d.date, d.price, qtyText(d.qty),
+          daysSince(d.date) ?? '', dailyCost(d) === null ? '' : Math.round(dailyCost(d) * 100) / 100,
+          d.note, d.advice || d.statusText || ''
+        ]));
+        const csv = '\ufeff' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+        const cat = view.category === 'all' ? '全部清单' : CAT_MAP[view.category].name;
+        download(`chenggui${cat}清单.csv`, csv, 'text/csv;charset=utf-8');
+        toast('当前清单已导出 CSV');
+      }
+
+      /* 渲染：导航 */
+      const BUILD_NAV = { id: 'build', name: '装机指南', icon: 'build', color: '#3568c0', bg: '#eaf1fd', special: true };
+      function renderNav() {
+        const navItems = [{ id: 'all', name: '全部清单', icon: 'all', color: '#1f6a52', bg: '#e7f3ed' }, ...CATEGORIES, BUILD_NAV];
+        const navCount = c => c.special ? '待购' : (c.id === 'all' ? state.items.length : state.items.filter(i => i.cat === c.id).length);
+        $('sideNav').innerHTML = navItems.map(c => {
+          return `<button class="nav-btn${view.category === c.id ? ' active' : ''}" data-cat="${c.id}" style="--cat-color:${c.color};--cat-bg:${c.bg}" aria-current="${view.category === c.id ? 'page' : 'false'}">
+            <span class="nav-icon">${icon(c.icon)}</span><span class="nav-name">${c.name}</span><span class="nav-count">${navCount(c)}</span>
+          </button>`;
+        }).join('');
+        $('mobileNav').innerHTML = navItems.map(c => {
+          const count = navCount(c);
+          return `<button class="mobile-cat${view.category === c.id ? ' active' : ''}" data-cat="${c.id}">${c.name}${c.special ? ' · ' + count : (c.id === 'all' ? '' : ' · ' + count)}</button>`;
+        }).join('');
+      }
+
+      /* ===== 资产账渲染（所有分类页共用） ===== */
+      function scopeItems() {
+        return view.category === 'all' ? state.items : state.items.filter(i => i.cat === view.category);
+      }
+      function chipOptions(scope) {
+        if (view.category === 'all') return [{ id: '*', label: '全部' }, ...CATEGORIES.map(c => ({ id: c.id, label: c.name }))];
+        return [{ id: '*', label: '全部' }, ...Array.from(new Set(scope.map(i => i.kind))).map(k => ({ id: k, label: k }))];
+      }
+      function ledgerList(scope) {
+        let list = scope;
+        if (view.chip !== '*') {
+          list = view.category === 'all' ? list.filter(i => i.cat === view.chip) : list.filter(i => i.kind === view.chip);
+        }
+        const q = view.query.trim().toLowerCase();
+        if (q) {
+          list = list.filter(i => [i.kind, i.name, i.spec, i.channel, i.note, i.advice, i.statusText, CAT_MAP[i.cat].name].join(' ').toLowerCase().includes(q));
+        }
+        const sorters = {
+          'price-desc': (a, b) => b.price - a.price,
+          'price-asc': (a, b) => a.price - b.price,
+          'days-desc': (a, b) => (daysSince(b.date) ?? -1) - (daysSince(a.date) ?? -1),
+          'daily-desc': (a, b) => (dailyCost(b) ?? -1) - (dailyCost(a) ?? -1),
+          'date-desc': (a, b) => (b.date || '').localeCompare(a.date || '')
+        };
+        if (sorters[view.sort]) list = [...list].sort(sorters[view.sort]);
+        return list;
+      }
+      const noteCell = note => note
+        ? `<span class="lg-note-cell" title="${esc(note)}">${esc(note)}</span>`
+        : '<span style="color:var(--faint)">—</span>';
+
+      function renderLedger() {
+        const isBuild = view.category === 'build';
+        $('ledgerView').hidden = isBuild;
+        $('buildView').hidden = !isBuild;
+        $('addBtn').style.display = isBuild ? 'none' : '';
+        if (isBuild) {
+          $('breadcrumb').textContent = '首页 / 装机指南';
+          $('pageTitle').textContent = '装机指南';
+          return;
+        }
+        const isAll = view.category === 'all';
+        const isDigital = view.category === 'digital';
+        const cat = isAll ? null : CAT_MAP[view.category];
+        const scope = scopeItems();
+        const n = scope.length;
+        let total = 0, dailySum = 0, dailyCount = 0, priced = 0, latest = null;
+        scope.forEach(i => {
+          total += i.price;
+          const dc = dailyCost(i);
+          if (dc !== null) { dailySum += dc; dailyCount++; }
+          if (i.price > 0) priced++;
+          if (i.date && (!latest || i.date > latest.date)) latest = i;
+        });
+        const kinds = new Set(scope.map(i => i.kind)).size;
+        const CY = NOW.getFullYear(), LY = CY - 1;
+        const yearStat = y => {
+          let sum = 0, cnt = 0, pricedY = 0;
+          scope.forEach(i => { if (i.date && i.date.slice(0, 4) === String(y)) { cnt++; if (i.price > 0) { sum += i.price; pricedY++; } } });
+          return { sum, cnt, pricedY };
+        };
+        const curY = yearStat(CY), lastY = yearStat(LY);
+
+        const hasUp = !isAll && !isDigital && !!CAT_UPGRADE[view.category];
+        $('digitalConclusions').hidden = !isDigital;
+        $('digitalRoadmap').hidden = !isDigital;
+        $('catConclusions').hidden = !hasUp;
+        $('catRoadmap').hidden = !hasUp;
+        if (hasUp) renderCatUpgrade(view.category);
+
+        /* 顶部信息 */
+        $('breadcrumb').textContent = isAll ? '首页 / 全部清单' : `首页 / ${cat.name}`;
+        $('pageTitle').textContent = isAll ? '全部清单' : cat.name;
+        if (isAll) {
+          $('lgEyebrow').textContent = 'PERSONAL INVENTORY LEDGER';
+          $('lgTitle').textContent = '我的物品清单';
+          $('lgDesc').textContent = `把 2026 个人购物清单里的 ${n} 件物品放进一张资产表：看购入价、使用天数与每日摊销。`;
+        } else if (isDigital) {
+          $('lgEyebrow').textContent = 'PERSONAL HARDWARE LEDGER';
+          $('lgTitle').textContent = '把设备摊开看，把预算花在体验上';
+          $('lgDesc').textContent = '现有数码与家庭硬件的资产视图。核心策略：显示器优先评估，主机按负载升级，手机与外设避免无效换新。';
+        } else {
+          $('lgEyebrow').textContent = `${cat.id.toUpperCase()} · ${cat.name}`;
+          $('lgTitle').textContent = cat.desc;
+          const dailyText = dailySum > 0 ? `账面每日摊销合计 ${dlFmt(dailySum)}/天` : '暂无购入日期，不计算日均摊销';
+          $('lgDesc').textContent = `共 ${n} 件，购入总额 ${dlFmt(total)}，${dailyText}；已记录价格 ${priced} 件，未记录价格 ${n - priced} 件。`;
+        }
+        $('lgMeta').textContent = '数据来自 2026 个人购物清单（更新至 2026-12-19）；使用天数与日均按今天实时计算。';
+
+        /* KPI */
+        $('lgKpiYearLabel').textContent = `${CY}年购入总额`;
+        $('lgKpiYear').textContent = dlFmt(curY.sum);
+        $('lgKpiYearFoot').textContent = curY.cnt ? `共 ${curY.cnt} 项${curY.cnt > curY.pricedY ? `，${curY.cnt - curY.pricedY} 项未记价格` : ''}` : `${CY} 年暂无购入记录`;
+        $('lgKpiLastYearLabel').textContent = `${LY}年购入总额`;
+        $('lgKpiLastYear').textContent = dlFmt(lastY.sum);
+        $('lgKpiLastYearFoot').textContent = lastY.cnt ? `共 ${lastY.cnt} 项${lastY.cnt > lastY.pricedY ? `，${lastY.cnt - lastY.pricedY} 项未记价格` : ''}` : `${LY} 年暂无购入记录`;
+        $('lgKpiTotal').textContent = dlFmt(total);
+        $('lgKpiTotalFoot').textContent = priced < n ? `${n - priced} 项未记录价格，未计入` : '按购入价格求和';
+        $('lgKpiDaily').textContent = dailySum > 0 ? dlFmt(dailySum) + '/天' : '—';
+        $('lgKpiDailyFoot').textContent = `按 ${dailyCount} 项已记录日期的物品计`;
+        if (isDigital) {
+          $('lgKpiFourthLabel').textContent = '当前首选动作';
+          $('lgKpiFourth').className = 'stat-value';
+          $('lgKpiFourth').style.cssText = 'color:var(--brand);font-size:22px';
+          $('lgKpiFourth').textContent = '评估显示器';
+          $('lgKpiFourthFoot').textContent = '非整机大换血';
+        } else {
+          $('lgKpiFourthLabel').textContent = '最近购入';
+          $('lgKpiFourth').className = 'stat-value stat-date';
+          $('lgKpiFourth').style.cssText = '';
+          $('lgKpiFourth').textContent = latest ? latest.date : '—';
+          $('lgKpiFourthFoot').textContent = latest ? `${latest.name || latest.kind} · ${dlFmt(latest.price)}` : '暂无购入日期记录';
+        }
+
+        /* 预算占比 */
+        const groupFn = isAll ? (i => CAT_MAP[i.cat].name) : (i => i.kind);
+        $('lgSpendTitle').textContent = isAll ? '分类占比' : '预算占比';
+        $('lgSpendSub').textContent = isAll ? `${CATEGORIES.length} 个分类按购入金额汇总` : '按品类汇总购入金额';
+        const spendMap = {};
+        scope.forEach(d => { const k = groupFn(d); spendMap[k] = (spendMap[k] || 0) + d.price; });
+        const topSpend = Object.entries(spendMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+        $('lgSpendBars').innerHTML = topSpend.map(([k, val], i) => `<div class="dl-bar-row"><div class="dl-bar-top"><span>${esc(k)}</span><strong>${dlFmt(val)} · ${total ? (val / total * 100).toFixed(1) : '0.0'}%</strong></div><div class="dl-bar-track"><div class="dl-bar-fill${i === 0 ? ' orange' : ''}" style="width:${(val / (topSpend[0][1] || 1) * 100).toFixed(1)}%"></div></div></div>`).join('');
+        let legendText = '';
+        if (topSpend.length) {
+          legendText = `「${topSpend[0][0]}」合计 ${dlFmt(topSpend[0][1])}，占本页总额约 ${total ? (topSpend[0][1] / total * 100).toFixed(1) : '0.0'}%。`;
+          if (isDigital) {
+            const monitor = scope.find(d => d.kind === '显示器');
+            if (monitor) legendText += `显示器 ${dlFmt(monitor.price)}，占比不大，但每天直接决定视觉体验。`;
+          }
+        }
+        $('lgSpendLegend').textContent = legendText;
+
+        /* 资产速记 */
+        const top = [...scope].filter(d => d.price > 0).sort((a, b) => b.price - a.price).slice(0, 4);
+        const max = top.length ? top[0].price : 1;
+        const topLabel = d => (d.name || d.kind) + (d.spec ? ' · ' + d.spec.split(' · ')[0] : (!d.name && d.date ? ' · ' + d.date.slice(0, 7) : ''));
+        $('lgTopBars').innerHTML = top.map((d, i) => `<div class="dl-bar-row"><div class="dl-bar-top"><span>${esc(topLabel(d))}</span><strong>${dlFmt(d.price)}</strong></div><div class="dl-bar-track"><div class="dl-bar-fill${i === 0 ? ' orange' : ''}" style="width:${(d.price / max * 100).toFixed(1)}%"></div></div></div>`).join('');
+
+        /* 清单标题与表头 */
+        $('lgListTitle').textContent = isDigital ? '完整设备清单' : '完整清单';
+        $('lgAddBtnText').textContent = isDigital ? '添加设备' : '添加物品';
+        const opts = chipOptions(scope);
+        if (!opts.some(o => o.id === view.chip)) view.chip = '*';
+        $('lgChips').innerHTML = opts.map(o => `<button class="dl-chip${o.id === view.chip ? ' active' : ''}" data-chip="${esc(o.id)}">${esc(o.label)}</button>`).join('');
+
+        let cols;
+        if (isDigital) cols = ['设备 / 规格', '分类', '渠道', '购买时间', '购入价格', '使用天数', '每日摊销', '当前建议'];
+        else if (isAll) cols = ['物品 / 规格', '分类', '品类', '渠道', '购买时间', '购入价格', '使用天数', '每日摊销', '备注 / 建议'];
+        else cols = ['物品 / 规格', '品类', '渠道', '购买时间', '购入价格', '使用天数', '每日摊销', '备注'];
+        $('lgHeadRow').innerHTML = cols.map(c => `<th>${c}</th>`).join('');
+
+        /* 列表 */
+        const list = ledgerList(scope);
+        ledgerFiltered = list;
+        $('lgListSub').textContent = `共 ${n} 项。点击任意一项查看详情，支持编辑与删除。`;
+        $('lgResultMeta').textContent = `当前显示 ${list.length} 项 · 合计购入价 ${dlFmt(list.reduce((s, d) => s + d.price, 0))}`;
+        $('lgEmpty').style.display = list.length ? 'none' : 'block';
+        const hasFilter = !!view.query.trim() || view.chip !== '*';
+        $('lgEmptyTitle').textContent = hasFilter ? '没有找到匹配的内容' : `「${isAll ? '全部清单' : cat.name}」还没有物品`;
+        $('lgEmptyDesc').textContent = hasFilter ? '换个关键词或清除筛选试试' : '点击右上角「添加产品」，把新物品记下来';
+        $('lgEmptyBtn').textContent = hasFilter ? '清空筛选' : '添加第一件';
+
+        const cellName = d => `<div class="dl-device-name">${esc(d.name || d.kind)}${d.qty > 1 ? ` <span class="dl-qty">×${qtyText(d.qty)}</span>` : ''}</div><div class="dl-specs">${esc(d.spec || '—')}</div>`;
+        const cellCat = d => { const c = CAT_MAP[d.cat]; return `<span class="badge badge-cat" style="--cat-bg:${c.bg};--cat-color:${c.color}">${esc(c.name)}</span>`; };
+        const cellTail = d => {
+          if (isDigital || d.cat === 'digital') return `<span class="dl-badge ${d.status || 'keep'}">${esc(d.statusText || '在用')}</span>`;
+          return noteCell(d.note);
+        };
+
+        $('lgTbody').innerHTML = list.map(d => {
+          const days = daysSince(d.date);
+          const dc = dailyCost(d);
+          let tds = `<td>${cellName(d)}</td>`;
+          if (isDigital) tds += `<td>${esc(d.kind)}</td>`;
+          else if (isAll) tds += `<td>${cellCat(d)}</td><td>${esc(d.kind)}</td>`;
+          else tds += `<td>${esc(d.kind)}</td>`;
+          tds += `<td>${d.channel ? esc(d.channel) : '—'}</td><td>${d.date ? esc(d.date) : '—'}</td><td><strong>${d.price > 0 ? dlFmt(d.price) : '—'}</strong></td><td>${days === null ? '—' : days.toLocaleString('zh-CN') + ' 天'}</td><td>${dc === null ? '—' : dlFmt(dc) + '/天'}</td><td>${cellTail(d)}</td>`;
+          return `<tr data-item-id="${d.id}">${tds}</tr>`;
+        }).join('');
+
+        $('lgMobileCards').innerHTML = list.map(d => {
+          const days = daysSince(d.date);
+          const dc = dailyCost(d);
+          const c = CAT_MAP[d.cat];
+          const badge = d.cat === 'digital'
+            ? `<span class="dl-badge ${d.status || 'keep'}">${esc(d.statusText || '在用')}</span>`
+            : (isAll ? `<span class="badge badge-cat" style="--cat-bg:${c.bg};--cat-color:${c.color}">${esc(c.name)}</span>` : (d.qty > 1 ? `<span class="dl-qty">×${qtyText(d.qty)}</span>` : ''));
+          const subParts = [d.spec, d.name ? d.kind : ''].filter(Boolean).join(' · ');
+          return `<div class="dl-device-card" data-item-id="${d.id}">
+            <div class="dl-device-card-top"><div><div class="dl-device-name">${esc(d.name || d.kind)}${d.name && d.qty > 1 ? ` <span class="dl-qty">×${qtyText(d.qty)}</span>` : ''}</div><div class="dl-specs">${esc(subParts || '—')}</div></div>${badge}</div>
+            <div class="dl-meta"><div>购入价<strong>${d.price > 0 ? dlFmt(d.price) : '—'}</strong></div><div>使用天数<strong>${days === null ? '—' : days.toLocaleString('zh-CN') + ' 天'}</strong></div><div>每日摊销<strong>${dc === null ? '—' : dlFmt(dc)}</strong></div></div>
+            ${d.note && d.cat !== 'digital' ? `<div class="dl-mobile-note">${esc(d.note)}</div>` : ''}
+          </div>`;
+        }).join('');
+
+        if (isDigital) renderLedgerTasks();
+      }
+
+      /* 非数码分类：升级建议 */
+      function renderCatUpgrade(catId) {
+        const up = CAT_UPGRADE[catId];
+        if (!up) { $('catConclusions').innerHTML = ''; $('catRoadmap').innerHTML = ''; return; }
+        const c = CAT_MAP[catId];
+        $('catConclusions').innerHTML = `<section class="dl-section">
+          <div class="dl-section-head"><div><h3>本轮升级建议</h3><div class="dl-sub">${esc(up.sub)}</div></div></div>
+          <div class="dl-decisions">${up.conclusions.map(k => `<div class="dl-card">
+            <span class="dl-pill${k.tone ? ' ' + k.tone : ''}">${esc(k.pill)}</span>
+            <h4>${esc(k.title)}</h4>
+            <p>${esc(k.desc)}</p>
+            <div class="dl-metrics">${k.m.map(m => `<span><strong>${esc(m[0])}</strong>${esc(m[1])}</span>`).join('')}</div>
+          </div>`).join('')}</div>
+        </section>`;
+        $('catRoadmap').innerHTML = `<section class="dl-section">
+          <div class="dl-section-head"><div><h3>升级路线</h3><div class="dl-sub">${esc(up.roadSub)}</div></div></div>
+          <div class="dl-roadmap">${up.roadmap.map((st, i) => `<div class="dl-road-step${st.hot ? ' hot' : ''}">
+            <div class="dl-step-no">STEP ${String(i + 1).padStart(2, '0')}</div>
+            <h4>${esc(st.title)}</h4><p>${esc(st.desc)}</p><span class="dl-tag">${esc(st.tag)}</span>
+          </div>`).join('')}</div>
+          <div class="dl-panel" style="margin-top:14px"><strong>${esc(c.name)}这一栏的通用原则：</strong>先用坏再换、先补记录再谈优化；单价高的耐用品看寿命，消耗品看补货周期，不为凑单和优惠提前买。</div>
+        </section>`;
+      }
+
+      /* 数码：行动清单 */
+      function renderLedgerTasks() {
+        $('dlTaskList').innerHTML = LEDGER_TASKS.map((t, i) => `<div class="dl-check-item${ledgerTasks[i] ? ' done' : ''}">
+          <input type="checkbox" id="dlTask${i}" data-ledger-task="${i}"${ledgerTasks[i] ? ' checked' : ''}>
+          <div><label for="dlTask${i}">${esc(t[0])}</label><p>${esc(t[1])}</p></div>
+        </div>`).join('');
+        const count = LEDGER_TASKS.filter((_, i) => ledgerTasks[i]).length;
+        $('dlTaskProgress').style.width = (count / LEDGER_TASKS.length * 100) + '%';
+        $('dlTaskLabel').textContent = `${count}/${LEDGER_TASKS.length}`;
+        try { localStorage.setItem(LEDGER_TASK_KEY, JSON.stringify(ledgerTasks)); } catch (e) {}
+      }
+
+      /* 详情弹窗 */
+      function openItemModal(id) {
+        const d = state.items.find(x => x.id === id);
+        if (!d) return;
+        const c = CAT_MAP[d.cat];
+        const days = daysSince(d.date);
+        const dc = dailyCost(d);
+        if (d.cat === 'digital') {
+          openModal({
+            title: d.name || d.kind,
+            body: `
+              <div class="dl-modal-sub">${esc(d.kind)}${d.channel ? ' · ' + esc(d.channel) : ''}${d.qty > 1 ? ' · ×' + qtyText(d.qty) : ''}</div>
+              <div style="margin:0 0 12px"><span class="dl-badge ${d.status || 'keep'}">${esc(d.statusText || '在用')}</span></div>
+              <div class="dl-detail-grid">
+                <div class="dl-detail-cell">分类<strong>${esc(d.kind)}</strong></div>
+                <div class="dl-detail-cell">规格 / 配置<strong>${esc(d.spec || '—')}</strong></div>
+                <div class="dl-detail-cell">购买渠道<strong>${esc(d.channel || '—')}</strong></div>
+                <div class="dl-detail-cell">购买时间<strong>${esc(d.date || '—')}</strong></div>
+                <div class="dl-detail-cell">购入价格<strong>${d.price > 0 ? dlFmt(d.price) : '—'}</strong></div>
+                <div class="dl-detail-cell">使用天数<strong>${days === null ? '—' : days.toLocaleString('zh-CN') + ' 天'}</strong></div>
+                <div class="dl-detail-cell">每日摊销<strong>${dc === null ? '—' : dlFmt(dc)}</strong></div>
+                <div class="dl-detail-cell">摊销口径<strong>购入价 ÷ 天数</strong></div>
+                <div class="dl-detail-cell">数量<strong>${qtyText(d.qty)}</strong></div>
+              </div>
+              ${d.note ? `<div class="dl-advice plain"><strong>备注</strong><br>${esc(d.note)}</div>` : ''}
+              <div class="dl-advice"><strong>处理建议</strong><br>${esc(adviceOf(d))}</div>`,
+            buttons: [
+              { text: '关闭', onClick: closeModal },
+              { text: '编辑', onClick: () => openItemForm(d.id, 'digital') },
+              { text: '删除', cls: 'btn-danger', onClick: () => deleteItem(d.id) }
+            ]
+          });
+          return;
+        }
+        openModal({
+          title: d.name || d.kind,
+          body: `
+            <div class="dl-modal-sub">${esc(c.name)} · ${esc(d.kind)}${d.channel ? ' · ' + esc(d.channel) : ''}${d.qty > 1 ? ' · ×' + qtyText(d.qty) : ''}</div>
+            <div style="margin:0 0 12px"><span class="badge badge-cat" style="--cat-bg:${c.bg};--cat-color:${c.color}">${esc(c.name)} · ${esc(d.kind)}</span></div>
+            <div class="dl-detail-grid">
+              <div class="dl-detail-cell">分类<strong>${esc(c.name)}</strong></div>
+              <div class="dl-detail-cell">品类<strong>${esc(d.kind)}</strong></div>
+              <div class="dl-detail-cell">规格 / 配置<strong>${esc(d.spec || '—')}</strong></div>
+              <div class="dl-detail-cell">购买渠道<strong>${esc(d.channel || '—')}</strong></div>
+              <div class="dl-detail-cell">购买时间<strong>${esc(d.date || '—')}</strong></div>
+              <div class="dl-detail-cell">购入价格<strong>${d.price > 0 ? dlFmt(d.price) : '—'}</strong></div>
+              <div class="dl-detail-cell">使用天数<strong>${days === null ? '—' : days.toLocaleString('zh-CN') + ' 天'}</strong></div>
+              <div class="dl-detail-cell">每日摊销<strong>${dc === null ? '—' : dlFmt(dc)}</strong></div>
+              <div class="dl-detail-cell">数量<strong>${qtyText(d.qty)}</strong></div>
+            </div>
+            ${d.note ? `<div class="dl-advice plain"><strong>备注</strong><br>${esc(d.note)}</div>` : ''}
+            <div class="dl-advice"><strong>处理建议</strong><br>${esc(adviceOf(d))}</div>`,
+          buttons: [
+            { text: '关闭', onClick: closeModal },
+            { text: '编辑', onClick: () => openItemForm(d.id) },
+            { text: '删除', cls: 'btn-danger', onClick: () => deleteItem(d.id) }
+          ]
+        });
+      }
+
+      /* 总渲染 */
+      function render() {
+        renderNav();
+        renderLedger();
+      }
+
+      /* 事件绑定 */
+      document.addEventListener('click', e => {
+        const navBtn = e.target.closest('[data-cat]');
+        if (navBtn) {
+          view.category = navBtn.dataset.cat;
+          view.chip = '*';
+          view.query = '';
+          view.sort = 'original';
+          $('lgSearch').value = '';
+          $('lgSort').value = 'original';
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        const chip = e.target.closest('[data-chip]');
+        if (chip) { view.chip = chip.dataset.chip; renderLedger(); return; }
+        const row = e.target.closest('[data-item-id]');
+        if (row) { openItemModal(row.dataset.itemId); return; }
+      });
+
+      $('addBtn').onclick = () => {
+        const preset = view.category !== 'all' ? view.category : (view.chip !== '*' ? view.chip : null);
+        openItemForm(null, preset);
+      };
+      $('settingsBtn').onclick = openDataSettings;
+      $('sideExport').onclick = exportData;
+      $('sideImport').onclick = () => $('fileInput').click();
+      $('modalClose').onclick = closeModal;
+      $('modalBackdrop').addEventListener('click', e => { if (e.target === $('modalBackdrop')) closeModal(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('modalBackdrop').classList.contains('open')) closeModal(); });
+
+      let searchTimer = null;
+      $('lgSearch').addEventListener('input', e => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => { view.query = e.target.value; renderLedger(); }, 120);
+      });
+      $('lgSort').addEventListener('change', e => { view.sort = e.target.value; renderLedger(); });
+      $('lgExportBtn').addEventListener('click', exportLedgerCsv);
+      $('lgAddBtn').addEventListener('click', () => {
+        const preset = view.category !== 'all' ? view.category : (view.chip !== '*' ? view.chip : null);
+        openItemForm(null, preset);
+      });
+      $('lgEmptyBtn').addEventListener('click', () => {
+        const hasFilter = !!view.query.trim() || view.chip !== '*';
+        if (hasFilter) { view.query = ''; view.chip = '*'; $('lgSearch').value = ''; renderLedger(); }
+        else openItemForm(null, view.category !== 'all' ? view.category : null);
+      });
+      $('dlTaskList').addEventListener('change', e => {
+        if (e.target.dataset.ledgerTask === undefined) return;
+        ledgerTasks[Number(e.target.dataset.ledgerTask)] = e.target.checked;
+        renderLedgerTasks();
+      });
+      $('dlResetTasks').addEventListener('click', () => { ledgerTasks = []; renderLedgerTasks(); });
+
+      $('fileInput').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          if (!data || !Array.isArray(data.items)) throw new Error('invalid');
+          const items = data.items.map(sanitizeItem).filter(Boolean);
+          openModal({
+            title: '导入备份',
+            small: true,
+            body: `<p>备份中共有 <strong>${items.length}</strong> 条记录。选择「合并导入」会保留现有记录并跳过完全同名同价的条目；「覆盖导入」会替换当前全部清单。</p>`,
+            buttons: [
+              { text: '取消', onClick: closeModal },
+              { text: '合并导入', onClick: () => {
+                const keys = new Set(state.items.map(i => [i.cat, i.kind, i.name, i.date, i.price].join('|')));
+                const add = items.filter(i => { const k = [i.cat, i.kind, i.name, i.date, i.price].join('|'); if (keys.has(k)) return false; keys.add(k); return true; });
+                state.items = [...add, ...state.items];
+                persist(); closeModal(); render(); toast(`已合并导入 ${add.length} 条记录`);
+              } },
+              { text: '覆盖导入', cls: 'btn-primary', onClick: () => {
+                state.items = items;
+                persist(); closeModal(); render(); toast('已覆盖导入备份');
+              } }
+            ]
+          });
+        } catch (err) { toast('文件格式不正确，请选择本站导出的 JSON 备份'); }
+      });
+
+      persist();
+      render();
+    })();
+  </script>
+</body>
+</html>
