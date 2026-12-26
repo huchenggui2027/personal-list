@@ -20,29 +20,57 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
     steps:
       - uses: actions/checkout@v4
-      - name: Assemble index.html from payload (if present)
+
+      - name: Check payload is complete
+        id: check
         run: |
           set -euo pipefail
           if [ -d .deploy ]; then
-            cat .deploy/part1.b64 .deploy/part2.b64 .deploy/part3.b64 | tr -d '\r\n ' | base64 -d | gunzip > index.html
-            rm -rf .deploy
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add -A
-            git commit -m 'chore: assemble index.html and clean payload'
-            git push
+            missing=0
+            for p in part1.b64 part2.b64 part3.b64; do
+              [ -f ".deploy/$p" ] || missing=1
+            done
+            if [ "$missing" -eq 0 ]; then
+              echo "ready=true" >> "$GITHUB_OUTPUT"
+              echo "All 3 parts present, will assemble and deploy."
+            else
+              echo "ready=false" >> "$GITHUB_OUTPUT"
+              echo "::notice title=Waiting for upload::Payload not complete yet (part1/part2/part3). This intermediate push is skipped."
+            fi
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "No .deploy payload, nothing to publish."
           fi
+
+      - name: Assemble index.html from payload
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          cat .deploy/part1.b64 .deploy/part2.b64 .deploy/part3.b64 | tr -d '\r\n ' | base64 -d | gunzip > index.html
+          rm -rf .deploy
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'chore: assemble index.html and clean payload'
+          git push
           wc -c index.html
           grep -q '个人清单' index.html
+
       - uses: actions/configure-pages@v5
+        if: steps.check.outputs.ready == 'true'
+
       - uses: actions/upload-pages-artifact@v3
+        if: steps.check.outputs.ready == 'true'
         with:
           path: '.'
 
   deploy:
     needs: build
+    if: needs.build.outputs.ready == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
